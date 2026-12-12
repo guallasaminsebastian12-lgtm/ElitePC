@@ -1016,107 +1016,86 @@
       </svg>`
     };
 
-    const SAMPLE_PRODUCTS = [
-      {
-        id: "GPU-01",
-        producto: "ASUS ROG Strix GeForce RTX 4070 Ti SUPER 16GB",
-        categoria: "Tarjetas Gráficas",
-        marca: "ASUS ROG",
-        especificaciones: "16GB GDDR6X • DLSS 3.5 • Triple Fan Axial-tech • Garantía 1 año",
-        precio: 980.00,
-        stock: 2,
-        estado: "Disponible",
-        svgKey: "gpu"
-      },
-      {
-        id: "PC-01",
-        producto: "PC Gamer Elite Ryzen 7 7800X3D + RTX 4070",
-        categoria: "PC Armadas",
-        marca: "ELITE PC EC",
-        especificaciones: "Ryzen 7 7800X3D • 32GB DDR5 RGB • 1TB NVMe Gen4 • Case Blanco",
-        precio: 1750.00,
-        stock: 1,
-        estado: "Disponible",
-        svgKey: "pc"
-      },
-      {
-        id: "CPU-01",
-        producto: "Procesador AMD Ryzen 7 7800X3D",
-        categoria: "Procesadores",
-        marca: "AMD",
-        especificaciones: "8 Núcleos / 16 Hilos • 4.2GHz hasta 5.0GHz • 96MB L3 Cache AM5",
-        precio: 420.00,
-        stock: 4,
-        estado: "Disponible",
-        svgKey: "cpu"
-      },
-      {
-        id: "MON-01",
-        producto: "Monitor ASUS ROG Swift OLED PG27AQDM 27\"",
-        categoria: "Monitores",
-        marca: "ASUS ROG",
-        especificaciones: "27\" QHD (2560x1440) • 240Hz • 0.03ms GTG • Panel OLED",
-        precio: 950.00,
-        stock: 2,
-        estado: "Disponible",
-        svgKey: "monitor"
-      },
-      {
-        id: "RAM-01",
-        producto: "Memoria RAM Corsair Vengeance RGB 32GB DDR5",
-        categoria: "Memorias",
-        marca: "CORSAIR",
-        especificaciones: "Kit 2x16GB • 6000MHz CL36 • Intel XMP & AMD EXPO",
-        precio: 145.00,
-        stock: 5,
-        estado: "Disponible",
-        svgKey: "ram"
-      },
-      {
-        id: "SSD-01",
-        producto: "SSD Kingston KC3000 1TB NVMe PCIe 4.0",
-        categoria: "Almacenamiento",
-        marca: "KINGSTON",
-        especificaciones: "M.2 2280 • Lectura hasta 7,000 MB/s • Disipador Grafeno",
-        precio: 110.00,
-        stock: 6,
-        estado: "Disponible",
-        svgKey: "ssd"
-      },
-      {
-        id: "PSU-01",
-        producto: "Fuente ASUS ROG Thor 850W Platinum II",
-        categoria: "Fuentes de Poder",
-        marca: "ASUS ROG",
-        especificaciones: "850W • Certificación 80 Plus Platinum • Full Modular • Pantalla OLED",
-        precio: 235.00,
-        stock: 2,
-        estado: "Disponible",
-        svgKey: "psu"
-      },
-      {
-        id: "PER-01",
-        producto: "Mouse Logitech G PRO X Superlight 2 Blanco",
-        categoria: "Periféricos",
-        marca: "LOGITECH G",
-        especificaciones: "LIGHTSPEED Wireless • Sensor HERO 2 • 60g Ultraligero",
-        precio: 160.00,
-        stock: 4,
-        estado: "Disponible",
-        svgKey: "mouse"
-      },
-      {
-        id: "GPU-02",
-        producto: "Gigabyte GeForce RTX 4060 Aero OC 8GB",
-        categoria: "Tarjetas Gráficas",
-        marca: "GIGABYTE",
-        especificaciones: "8GB GDDR6 • Edición Blanca • Triple Ventilador WINDFORCE",
-        precio: 365.00,
-        stock: 0,
-        estado: "Agotado",
-        svgKey: "gpuWhite"
-      }
-    ];
+const SHEET_URL = "PEGA_AQUI_EL_LINK_CSV";
+
+function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();}
+
+function num(s){
+  s=String(s||"").replace(/[^0-9.,]/g,"");
+  const c=s.lastIndexOf(","), p=s.lastIndexOf(".");
+  if(c>-1&&p>-1) s = c>p ? s.replace(/\./g,"").replace(",",".") : s.replace(/,/g,"");
+  else if(c>-1) s = /,\d{1,2}$/.test(s) ? s.replace(",",".") : s.replace(/,/g,"");
+  return parseFloat(s);
+}
+
+function parseCSV(t){
+  const filas=[]; let f=[], c="", q=false;
+  for(let i=0;i<t.length;i++){
+    const ch=t[i];
+    if(q){ if(ch==='"'){ if(t[i+1]==='"'){c+='"';i++;} else q=false; } else c+=ch; }
+    else if(ch==='"') q=true;
+    else if(ch===','){ f.push(c); c=""; }
+    else if(ch==='\n'||ch==='\r'){ if(ch==='\r'&&t[i+1]==='\n') i++; f.push(c); c=""; filas.push(f); f=[]; }
+    else c+=ch;
+  }
+  if(c!==""||f.length){ f.push(c); filas.push(f); }
+  return filas;
+}
+
+// Elige el dibujo según el tipo o el nombre del producto
+function svgPorTipo(tipo, nombre){
+  const t = norm(tipo+" "+nombre);
+  if(/armada|\bpc\b gamer|pc gamer/.test(norm(tipo))) return "pc";
+  if(/gpu|grafica|video|rtx|radeon/.test(t)) return "gpu";
+  if(/procesador|cpu|ryzen|core/.test(t)) return "cpu";
+  if(/monitor|pantalla/.test(t)) return "monitor";
+  if(/\bram\b|memoria/.test(t)) return "ram";
+  if(/ssd|nvme|disco|almacen/.test(t)) return "ssd";
+  if(/fuente|psu/.test(t)) return "psu";
+  if(/mouse|teclado|audifono|periferico/.test(t)) return "mouse";
+  return "gpu";
+}
+
+// Traduce tu columna Estado a lo que muestra la página
+function estadoPublico(estado, stock){
+  const e = norm(estado);
+  if(e.includes("agotado") || e.includes("no disponible") || stock<=0) return "Agotado";
+  return "Disponible"; // "En stock" y "Es necesario volver a comprar" (con stock) se ven normal
+}
+
+async function cargarCatalogo(){
+  const st = document.getElementById("statusMsg");
+  st.style.display = "block"; st.textContent = "Cargando catálogo…";
+  try{
+    const res = await fetch(SHEET_URL, {cache:"no-store"});
+    if(!res.ok) throw new Error(res.status);
+    const filas = parseCSV(await res.text()).filter(r=>r.some(x=>x.trim()));
+    const cab = filas.shift().map(norm);
+    const col = n => cab.indexOf(n);
+    allProducts = filas.map(r=>{
+      const g = n => col(n)<0 ? "" : (r[col(n)]||"").trim();
+      const stock = parseInt(g("stock"),10) || 0;
+      return {
+        id: g("id"), producto: g("producto"),
+        categoria: g("tipo") || "Otros",
+        marca: g("marca") || g("tipo"),
+        especificaciones: g("especificaciones"),
+        precio: num(g("precio")), stock,
+        estado: estadoPublico(g("estado"), stock),
+        oculto: norm(g("estado")).includes("oculto"),
+        svgKey: svgPorTipo(g("tipo"), g("producto"))
+      };
+    }).filter(p => p.id && p.producto && !isNaN(p.precio) && !p.oculto);
+    if(!allProducts.length) throw new Error("hoja vacía");
+    st.style.display = "none";
+    buildFilters(allProducts);
+    renderProducts();
+  }catch(e){
+    console.warn("No se pudo leer la hoja", e);
+    st.textContent = "No pudimos cargar el catálogo. Escríbenos por WhatsApp y te ayudamos.";
+  }
+}
+cargarCatalogo();
 
     let allProducts = [];
     let selectedCat = "Todos";
