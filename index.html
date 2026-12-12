@@ -1431,7 +1431,7 @@
       st.style.display = "block";
       st.textContent = "Cargando catálogo de ELITE PC EC...";
       try {
-        const res = await fetch(SHEET_URL, { cache: "no-store" });
+        const res = await fetch(SHEET_URL + "&_=" + Date.now(), { cache: "no-store" });
         if (!res.ok) throw new Error(res.status);
         const filas = parseCSV(await res.text()).filter(r => r.some(x => x.trim()));
         const cab = filas.shift().map(norm);
