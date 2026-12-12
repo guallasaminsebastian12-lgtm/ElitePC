@@ -3,38 +3,76 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://res.cloudinary.com data:; connect-src 'self' https://docs.google.com https://*.googleusercontent.com;" />
-  <title>Ruta 593 Garage | Catálogo Hot Wheels</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://res.cloudinary.com data:; connect-src 'self' https://docs.google.com https://*.googleusercontent.com;" />
+  <title>ELITE PC EC | Catálogo Hardware & Gaming</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js" integrity="sha512-dfX5uYVXzyU8+KHqj8bjo7UkOdg18PaOtpa48djpNbZHwExddghZ+ZmzWT06R5v6NSk3ZUfsH6FNEDepLx9hPQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <style>
     :root {
       --bg: #ffffff;
       --surface: #f8fafc;
+      --header-bg: #09090b;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
       --accent: #0066ff;
       --accent-hover: #0052cc;
+      --neon-cyan: #00f0ff;
       --whatsapp: #16a34a;
       --whatsapp-hover: #15803d;
       --sold: #dc2626;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background-color: var(--bg); color: var(--text); line-height: 1.4; padding-bottom: 5.5rem; }
 
     header {
-      border-bottom: 2px solid var(--text);
-      padding: 1.15rem 1rem;
+      background: var(--header-bg);
+      color: #ffffff;
+      border-bottom: 2px solid var(--accent);
+      padding: 1rem;
       text-align: center;
-      background: var(--bg);
       position: sticky;
       top: 0;
       z-index: 20;
     }
-    .brand { font-size: 1.6rem; font-weight: 900; letter-spacing: -0.5px; text-transform: uppercase; }
-    .brand span { color: var(--accent); }
-    .subtitle { color: var(--muted); font-size: 0.82rem; margin-top: 0.15rem; }
+    .brand-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+    }
+    .brand-logo {
+      height: 38px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+    .brand-fallback {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0066ff, #00f0ff);
+      color: #09090b;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 0.95rem;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+    .brand span { color: var(--neon-cyan); }
+    .subtitle { color: #94a3b8; font-size: 0.8rem; margin-top: 0.25rem; }
 
     .controls {
       max-width: 900px;
@@ -150,6 +188,7 @@
     }
     .card.sold-card { opacity: 0.72; }
 
+    /* Formato de imagen idéntico al catálogo de carritos */
     .img-wrap {
       position: relative;
       width: 100%;
@@ -158,8 +197,15 @@
       overflow: hidden;
       border-bottom: 1px solid var(--border);
       cursor: zoom-in;
+      padding: 0;
     }
-    .img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.2s; }
+    .img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.2s;
+    }
     .img-wrap:hover img { transform: scale(1.03); }
 
     .badge-tipo, .badge-estado {
@@ -173,7 +219,7 @@
       text-transform: uppercase;
       pointer-events: none;
     }
-    .badge-tipo { left: 8px; background: rgba(15, 23, 42, 0.88); }
+    .badge-tipo { left: 8px; background: rgba(9, 9, 11, 0.88); }
     .badge-estado { right: 8px; background: var(--sold); }
 
     .btn-share {
@@ -193,9 +239,10 @@
     .btn-share:hover { border-color: var(--accent); color: var(--accent); }
 
     .card-body { padding: 0.75rem; display: flex; flex-direction: column; flex-grow: 1; }
-    .fabricante { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transform: uppercase; }
-    .modelo { font-size: 0.9rem; font-weight: 800; margin: 0.15rem 0 0.35rem; color: var(--text); }
-    .meta { font-size: 0.74rem; color: var(--muted); margin-bottom: 0.7rem; }
+    .codigo-tag { font-size: 0.68rem; font-weight: 700; color: var(--accent); text-transform: uppercase; }
+    .producto { font-size: 0.9rem; font-weight: 800; margin: 0.15rem 0 0.35rem; color: var(--text); }
+    .specs { font-size: 0.74rem; color: var(--muted); margin-bottom: 0.45rem; }
+    .meta { font-size: 0.72rem; color: var(--muted); margin-bottom: 0.7rem; font-weight: 600; }
 
     .card-footer {
       margin-top: auto;
@@ -210,7 +257,12 @@
       align-items: center;
       justify-content: space-between;
     }
-    .precio { font-size: 1.15rem; font-weight: 900; color: var(--text); }
+    .precio {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: var(--text);
+    }
     .in-cart-tag {
       font-size: 0.7rem;
       font-weight: 700;
@@ -226,7 +278,7 @@
     }
     .btn-add {
       flex: 1;
-      background: var(--text);
+      background: var(--header-bg);
       color: #fff;
       border: none;
       padding: 0.48rem 0.5rem;
@@ -266,8 +318,8 @@
 
     @media (min-width: 640px) {
       .card-body { padding: 1rem; }
-      .modelo { font-size: 1.02rem; }
-      .precio { font-size: 1.28rem; }
+      .producto { font-size: 1.02rem; }
+      .precio { font-size: 1.22rem; }
       .btn-add, .btn-wa-direct { font-size: 0.83rem; padding: 0.55rem 0.75rem; }
     }
 
@@ -278,21 +330,22 @@
       transform: translateX(-50%);
       width: calc(100% - 1.5rem);
       max-width: 600px;
-      background: var(--text);
+      background: var(--header-bg);
+      border: 1.5px solid var(--accent);
       color: #fff;
       padding: 0.8rem 1rem;
       border-radius: 12px;
       display: none;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28);
+      box-shadow: 0 10px 25px rgba(9, 9, 11, 0.35);
       z-index: 30;
       cursor: pointer;
     }
     .cart-bar.visible { display: flex; }
     .cart-bar-info { display: flex; flex-direction: column; }
     .cart-bar-count { font-size: 0.78rem; color: #94a3b8; font-weight: 600; }
-    .cart-bar-total { font-size: 1.05rem; font-weight: 900; }
+    .cart-bar-total { font-family: 'Orbitron', sans-serif; font-size: 1rem; font-weight: 900; color: var(--neon-cyan); }
     .cart-bar-btn {
       background: var(--accent);
       color: #fff;
@@ -305,7 +358,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.75);
+      background: rgba(9, 9, 11, 0.78);
       display: none;
       align-items: center;
       justify-content: center;
@@ -331,7 +384,7 @@
       justify-content: space-between;
       align-items: center;
     }
-    .modal-title { font-size: 1.05rem; font-weight: 800; }
+    .modal-title { font-size: 1.02rem; font-weight: 800; }
     .modal-close {
       background: none;
       border: none;
@@ -403,19 +456,20 @@
     }
 
     .lightbox-card {
-      background: #0f172a;
+      background: var(--header-bg);
       color: #fff;
       width: 100%;
       max-width: 520px;
       border-radius: 14px;
       overflow: hidden;
       position: relative;
+      border: 1px solid rgba(255,255,255,0.12);
     }
     .lightbox-img {
       width: 100%;
       max-height: 72vh;
       object-fit: contain;
-      background: #020617;
+      background: #ffffff;
       display: block;
     }
     .lightbox-caption {
@@ -429,7 +483,7 @@
       position: absolute;
       top: 10px;
       right: 10px;
-      background: rgba(15, 23, 42, 0.8);
+      background: rgba(9, 9, 11, 0.85);
       color: #fff;
       border: 1px solid rgba(255,255,255,0.25);
       width: 34px;
@@ -437,19 +491,21 @@
       border-radius: 50%;
       font-size: 1.2rem;
       cursor: pointer;
+      z-index: 5;
     }
 
     .toast {
       position: fixed;
-      top: 4.5rem;
+      top: 5rem;
       left: 50%;
       transform: translateX(-50%);
-      background: var(--text);
+      background: var(--header-bg);
       color: #fff;
+      border: 1.5px solid var(--accent);
       padding: 0.55rem 1rem;
       border-radius: 999px;
       font-size: 0.82rem;
-      font-weight: 600;
+      font-weight: 700;
       z-index: 60;
       opacity: 0;
       pointer-events: none;
@@ -463,13 +519,17 @@
 <body>
 
   <header>
-    <div class="brand">Ruta <span>593</span> Garage</div>
-    <div class="subtitle">Catálogo de Colección • Envíos a todo el Ecuador</div>
+    <div class="brand-wrap">
+      <img src="logo.png" alt="ELITE PC EC" class="brand-logo" id="headerLogo" />
+      <div class="brand-fallback" id="logoFallback">EP</div>
+      <div class="brand">ELITE <span>PC</span> EC</div>
+    </div>
+    <div class="subtitle">Hardware, Componentes & PC Gamer • Envíos a todo el Ecuador</div>
   </header>
 
   <section class="controls">
     <div class="search-row">
-      <input type="text" id="searchInput" class="search-box" maxlength="60" placeholder="Buscar modelo, marca o código..." />
+      <input type="text" id="searchInput" class="search-box" maxlength="60" placeholder="Buscar procesador, gráfica, marca o código..." />
       <select id="sortSelect" class="sort-select" aria-label="Ordenar por precio">
         <option value="default">Orden: Destacados</option>
         <option value="asc">Precio: Menor a mayor</option>
@@ -486,30 +546,30 @@
 
   <div class="shared-banner" id="sharedBanner">
     <div class="shared-banner-inner">
-      <span id="sharedBannerText">Mostrando modelo compartido</span>
+      <span id="sharedBannerText">Mostrando producto compartido</span>
       <button type="button" class="btn-clear-shared" id="clearSharedBtn">Ver todo el catálogo</button>
     </div>
   </div>
 
   <main class="container">
-    <div id="statusMsg" class="status-msg">Cargando catálogo de Ruta 593 Garage...</div>
+    <div id="statusMsg" class="status-msg">Cargando catálogo de ELITE PC EC...</div>
     <div id="productGrid" class="grid"></div>
   </main>
 
-  <footer>Ruta 593 Garage • Actualizado en tiempo real</footer>
+  <footer>ELITE PC EC • Catálogo actualizado en tiempo real</footer>
 
   <div class="cart-bar" id="cartBar">
     <div class="cart-bar-info">
-      <span class="cart-bar-count" id="cartBarCount">0 autos seleccionados</span>
+      <span class="cart-bar-count" id="cartBarCount">0 productos seleccionados</span>
       <span class="cart-bar-total" id="cartBarTotal">Total: $0.00</span>
     </div>
-    <span class="cart-bar-btn">Ver pedido →</span>
+    <span class="cart-bar-btn">Ver cotización →</span>
   </div>
 
   <div class="modal-backdrop" id="cartModal">
     <div class="modal-card">
       <div class="modal-header">
-        <span class="modal-title">Tu Pedido • Ruta 593 Garage</span>
+        <span class="modal-title">Tu Cotización • ELITE PC EC</span>
         <button type="button" class="modal-close" id="closeCartModal">&times;</button>
       </div>
       <div class="cart-items" id="cartItemsList"></div>
@@ -518,8 +578,8 @@
           <span>Total estimado:</span>
           <span id="modalTotalValue">$0.00</span>
         </div>
-        <button type="button" class="btn-checkout" id="sendCartWaBtn">Enviar pedido por WhatsApp</button>
-        <button type="button" class="btn-empty-cart" id="emptyCartBtn">Vaciar carrito</button>
+        <button type="button" class="btn-checkout" id="sendCartWaBtn">Enviar cotización por WhatsApp</button>
+        <button type="button" class="btn-empty-cart" id="emptyCartBtn">Vaciar cotización</button>
       </div>
     </div>
   </div>
@@ -533,7 +593,7 @@
           <div id="lightboxTitle" style="font-weight: 800; font-size: 0.95rem;"></div>
           <div id="lightboxMeta" style="font-size: 0.78rem; color: #94a3b8;"></div>
         </div>
-        <div id="lightboxPrice" style="font-weight: 900; font-size: 1.1rem; color: #38bdf8;"></div>
+        <div id="lightboxPrice" style="font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 1.05rem; color: #00f0ff;"></div>
       </div>
     </div>
   </div>
@@ -541,14 +601,29 @@
   <div class="toast" id="toast">Enlace copiado al portapapeles</div>
 
   <script>
-    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTv8TEpaiLnWZe9IxQMBVzXxnziz_8O8KMIBrAz-Dj2Y_9WO8sGfxTg5cJgpmIXS0Kpki3xI_EyKajI/pub?gid=2047294042&single=true&output=csv";
+    const CSV_URL = " https://docs.google.com/spreadsheets/d/e/2PACX-1vRmfo1qnmXUMQAgEESHBPckShCO9AVYJm7NSOUM1wkJg6Ah54YPF5-6EjJaUrDd3WvR9cZcmZ-cDXLZ/pub?gid=0&single=true&output=csv";
     const WHATSAPP_NUMBER = "593961323817";
-    const FALLBACK_IMG = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='500' fill='%23f1f5f9'%3E%3Crect width='100%25' height='100%25'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%2364748b' font-family='sans-serif' font-size='20'%3ESin Foto%3C/text%3E%3C/svg%3E";
+    const FALLBACK_IMG = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='500' fill='%23f8fafc'%3E%3Crect width='100%25' height='100%25'/%3E%3Crect x='145' y='185' width='110' height='110' rx='18' fill='%23e2e8f0'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23475569' font-family='sans-serif' font-weight='bold' font-size='22'%3EELITE PC%3C/text%3E%3C/svg%3E";
+
+    document.getElementById("headerLogo").addEventListener("error", function() {
+      this.style.display = "none";
+      document.getElementById("logoFallback").style.display = "flex";
+    });
 
     let allProducts = [];
     let selectedTipo = "Todos";
-    let sharedAutoId = new URLSearchParams(window.location.search).get("auto");
+    const urlParams = new URLSearchParams(window.location.search);
+    let sharedItemId = urlParams.get("item") || urlParams.get("auto");
     let cart = {};
+
+    function getField(row, names) {
+      for (const n of names) {
+        if (row[n] !== undefined && row[n] !== null && String(row[n]).trim() !== "") {
+          return String(row[n]).trim();
+        }
+      }
+      return "";
+    }
 
     function parsePriceNumber(rawPrice) {
       if (!rawPrice) return 0;
@@ -567,10 +642,6 @@
       return trimmed.startsWith("https://res.cloudinary.com/") ? trimmed : FALLBACK_IMG;
     }
 
-    function getProductKey(item, index) {
-      return (item.id && item.id.trim()) ? item.id.trim() : `item-${index}`;
-    }
-
     function showToast(text) {
       const toast = document.getElementById("toast");
       toast.textContent = text;
@@ -581,7 +652,7 @@
     function buildFilters(products) {
       const container = document.getElementById("filterContainer");
       const toggleLabel = container.querySelector(".toggle-sold");
-      const tipos = [...new Set(products.map(p => (p.Tipo || "").trim()).filter(Boolean))];
+      const tipos = [...new Set(products.map(p => p._tipo).filter(Boolean))];
 
       tipos.forEach(tipo => {
         const btn = document.createElement("button");
@@ -605,19 +676,19 @@
     }
 
     function addToCart(product) {
-      const maxStock = Math.max(1, parseInt(product.Stock, 10) || 1);
+      const maxStock = Math.max(1, product._stockNum || 1);
       const existing = cart[product._key];
       if (existing) {
         if (existing.qty < maxStock) {
           existing.qty += 1;
-          showToast(`Sumado: ${product.modelo.trim()}`);
+          showToast(`Sumado: ${product._nombre}`);
         } else {
           showToast(`Stock máximo alcanzado (${maxStock})`);
           return;
         }
       } else {
         cart[product._key] = { product, qty: 1 };
-        showToast(`Agregado al pedido`);
+        showToast("Agregado a la cotización");
       }
       updateCartUI();
       renderProducts();
@@ -626,7 +697,7 @@
     function changeCartQty(key, delta) {
       const entry = cart[key];
       if (!entry) return;
-      const maxStock = Math.max(1, parseInt(entry.product.Stock, 10) || 1);
+      const maxStock = Math.max(1, entry.product._stockNum || 1);
       const nextQty = entry.qty + delta;
       if (nextQty <= 0) {
         delete cart[key];
@@ -648,7 +719,7 @@
       const bar = document.getElementById("cartBar");
       if (totalItems > 0) {
         bar.classList.add("visible");
-        document.getElementById("cartBarCount").textContent = `${totalItems} ${totalItems === 1 ? "auto" : "autos"} en tu pedido`;
+        document.getElementById("cartBarCount").textContent = `${totalItems} ${totalItems === 1 ? "producto" : "productos"} seleccionados`;
         document.getElementById("cartBarTotal").textContent = `Total: ${formatPrice(totalMoney)}`;
       } else {
         bar.classList.remove("visible");
@@ -674,7 +745,7 @@
 
         const name = document.createElement("div");
         name.className = "cart-item-name";
-        name.textContent = product.modelo.trim();
+        name.textContent = product._nombre;
 
         const price = document.createElement("div");
         price.className = "cart-item-price";
@@ -710,19 +781,20 @@
     }
 
     function openLightbox(item) {
-      document.getElementById("lightboxImg").src = getSafeImageUrl(item.foto);
-      document.getElementById("lightboxTitle").textContent = item.modelo.trim();
-      document.getElementById("lightboxMeta").textContent = `${(item.fabricante || "Hot Wheels").trim()} • ${(item.Tipo || "").trim()} • Cód #${item._key}`;
+      document.getElementById("lightboxImg").src = getSafeImageUrl(item._foto);
+      document.getElementById("lightboxTitle").textContent = item._nombre;
+      document.getElementById("lightboxMeta").textContent = `${item._tipo || "Hardware"} • Cód #${item._key}${item._specs ? ` • ${item._specs}` : ""}`;
       document.getElementById("lightboxPrice").textContent = formatPrice(item._priceNum);
       document.getElementById("lightboxModal").classList.add("open");
     }
 
     function copyShareLink(key) {
       const url = new URL(window.location.href);
-      url.searchParams.set("auto", key);
+      url.searchParams.delete("auto");
+      url.searchParams.set("item", key);
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url.toString())
-          .then(() => showToast("Enlace del auto copiado"))
+          .then(() => showToast("Enlace del producto copiado"))
           .catch(() => showToast("No se pudo copiar el enlace"));
       } else {
         showToast(url.toString());
@@ -737,26 +809,18 @@
       const sortOrder = document.getElementById("sortSelect").value;
       const sharedBanner = document.getElementById("sharedBanner");
 
-      if (sharedAutoId) {
-        sharedBanner.style.display = "block";
-      } else {
-        sharedBanner.style.display = "none";
-      }
+      sharedBanner.style.display = sharedItemId ? "block" : "none";
 
       let filtered = allProducts.filter(item => {
-        if (sharedAutoId) {
-          return item._key.toLowerCase() === sharedAutoId.toLowerCase();
+        if (sharedItemId) {
+          return item._key.toLowerCase() === sharedItemId.toLowerCase();
         }
 
-        const isSold = (item.Estado || "").toLowerCase().includes("agotado") ||
-                       (item.Estado || "").toLowerCase().includes("vendido") ||
-                       parseInt(item.Stock, 10) <= 0;
-
-        if (hideSold && isSold) return false;
-        if (selectedTipo !== "Todos" && (item.Tipo || "").trim() !== selectedTipo) return false;
+        if (hideSold && item._isSold) return false;
+        if (selectedTipo !== "Todos" && item._tipo !== selectedTipo) return false;
 
         if (query) {
-          const haystack = `${item.modelo} ${item.fabricante} ${item.Tipo} ${item.id}`.toLowerCase();
+          const haystack = `${item._nombre} ${item._tipo} ${item._specs} ${item._key}`.toLowerCase();
           return haystack.includes(query);
         }
         return true;
@@ -772,22 +836,18 @@
 
       if (filtered.length === 0) {
         statusMsg.style.display = "block";
-        statusMsg.textContent = "No se encontraron modelos con ese filtro.";
+        statusMsg.textContent = "No se encontraron productos con ese filtro.";
         return;
       }
 
       statusMsg.style.display = "none";
 
       filtered.forEach(item => {
-        const isSold = (item.Estado || "").toLowerCase().includes("agotado") ||
-                       (item.Estado || "").toLowerCase().includes("vendido") ||
-                       parseInt(item.Stock, 10) <= 0;
-
         const priceFormatted = formatPrice(item._priceNum);
         const inCartQty = cart[item._key] ? cart[item._key].qty : 0;
 
         const card = document.createElement("article");
-        card.className = `card ${isSold ? "sold-card" : ""} ${sharedAutoId ? "highlighted" : ""}`;
+        card.className = `card ${item._isSold ? "sold-card" : ""} ${sharedItemId ? "highlighted" : ""}`;
 
         const imgWrap = document.createElement("div");
         imgWrap.className = "img-wrap";
@@ -797,14 +857,14 @@
           openLightbox(item);
         });
 
-        if (item.Tipo) {
+        if (item._tipo) {
           const badgeTipo = document.createElement("span");
           badgeTipo.className = "badge-tipo";
-          badgeTipo.textContent = item.Tipo.trim();
+          badgeTipo.textContent = item._tipo;
           imgWrap.appendChild(badgeTipo);
         }
 
-        if (isSold) {
+        if (item._isSold) {
           const badgeSold = document.createElement("span");
           badgeSold.className = "badge-estado";
           badgeSold.textContent = "Agotado";
@@ -815,30 +875,40 @@
         shareBtn.type = "button";
         shareBtn.className = "btn-share";
         shareBtn.textContent = "🔗 Link";
-        shareBtn.title = "Copiar enlace directo de este auto";
+        shareBtn.title = "Copiar enlace directo de este producto";
         shareBtn.addEventListener("click", () => copyShareLink(item._key));
         imgWrap.appendChild(shareBtn);
 
         const img = document.createElement("img");
-        img.src = getSafeImageUrl(item.foto);
-        img.alt = item.modelo || "Hot Wheels";
+        img.src = getSafeImageUrl(item._foto);
+        img.alt = item._nombre || "Producto ELITE PC EC";
         img.loading = "lazy";
         imgWrap.appendChild(img);
 
         const body = document.createElement("div");
         body.className = "card-body";
 
-        const fab = document.createElement("div");
-        fab.className = "fabricante";
-        fab.textContent = (item.fabricante || "Hot Wheels").trim();
+        const codeTag = document.createElement("div");
+        codeTag.className = "codigo-tag";
+        codeTag.textContent = `CÓD: #${item._key}`;
 
         const title = document.createElement("h2");
-        title.className = "modelo";
-        title.textContent = item.modelo.trim();
+        title.className = "producto";
+        title.textContent = item._nombre;
+
+        body.append(codeTag, title);
+
+        if (item._specs) {
+          const specs = document.createElement("div");
+          specs.className = "specs";
+          specs.textContent = item._specs;
+          body.appendChild(specs);
+        }
 
         const meta = document.createElement("div");
         meta.className = "meta";
-        meta.textContent = `Cód: #${item._key} • Stock: ${isSold ? "0" : (item.Stock || "1").trim()}`;
+        meta.textContent = `Stock: ${item._isSold ? "0" : item._stockNum} • ${item._isSold ? "Agotado" : "Disponible"}`;
+        body.appendChild(meta);
 
         const footer = document.createElement("div");
         footer.className = "card-footer";
@@ -854,13 +924,13 @@
         if (inCartQty > 0) {
           const tag = document.createElement("span");
           tag.className = "in-cart-tag";
-          tag.textContent = `En carrito: ${inCartQty}`;
+          tag.textContent = `En lista: ${inCartQty}`;
           priceRow.appendChild(tag);
         }
 
         footer.appendChild(priceRow);
 
-        if (isSold) {
+        if (item._isSold) {
           const btnDisabled = document.createElement("span");
           btnDisabled.className = "btn-disabled";
           btnDisabled.textContent = "Agotado";
@@ -876,7 +946,7 @@
           addBtn.addEventListener("click", () => addToCart(item));
 
           const singleMsg = encodeURIComponent(
-            `Hola Ruta 593 Garage, me interesa este modelo:\n• Modelo: ${item.modelo.trim()} (#${item._key})\n• Serie: ${(item.Tipo || "").trim()}\n• Precio: ${priceFormatted}`
+            `Hola ELITE PC EC, me interesa este producto:\n• Producto: ${item._nombre} (#${item._key})\n• Categoría: ${item._tipo}\n• Precio: ${priceFormatted}`
           );
           const waLink = document.createElement("a");
           waLink.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${singleMsg}`;
@@ -884,13 +954,13 @@
           waLink.rel = "noopener noreferrer";
           waLink.className = "btn-wa-direct";
           waLink.textContent = "WA";
-          waLink.title = "Pedir solo este auto por WhatsApp";
+          waLink.title = "Consultar este producto por WhatsApp";
 
           actionRow.append(addBtn, waLink);
           footer.appendChild(actionRow);
         }
 
-        body.append(fab, title, meta, footer);
+        body.appendChild(footer);
         card.append(imgWrap, body);
         grid.appendChild(card);
       });
@@ -901,8 +971,9 @@
     document.getElementById("hideSoldCheckbox").addEventListener("change", renderProducts);
 
     document.getElementById("clearSharedBtn").addEventListener("click", () => {
-      sharedAutoId = null;
+      sharedItemId = null;
       const url = new URL(window.location.href);
+      url.searchParams.delete("item");
       url.searchParams.delete("auto");
       window.history.replaceState({}, "", url.toString());
       renderProducts();
@@ -931,10 +1002,10 @@
       const lines = entries.map(({ product, qty }) => {
         const sub = qty * product._priceNum;
         total += sub;
-        return `• ${qty}x ${product.modelo.trim()} (#${product._key}) - ${formatPrice(sub)}`;
+        return `• ${qty}x ${product._nombre} (#${product._key}) - ${formatPrice(sub)}`;
       });
 
-      const fullText = `Hola Ruta 593 Garage, quiero pedir estos modelos del catálogo:\n\n${lines.join("\n")}\n\n*Total: ${formatPrice(total)}*`;
+      const fullText = `Hola ELITE PC EC, quisiera cotizar estos productos del catálogo:\n\n${lines.join("\n")}\n\n*Total estimado: ${formatPrice(total)}*`;
       const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(fullText)}`;
       window.open(waUrl, "_blank", "noopener,noreferrer");
     });
@@ -961,25 +1032,46 @@
       skipEmptyLines: true,
       complete: function(results) {
         allProducts = results.data
-          .filter(row =>
-            row.modelo &&
-            row.modelo.trim().toLowerCase() !== "modelo" &&
-            row.modelo.trim() !== ""
-          )
-          .map((row, idx) => ({
-            ...row,
-            _key: getProductKey(row, idx),
-            _priceNum: parsePriceNumber(row.Precio)
-          }));
+          .map((row, idx) => {
+            const rawId = getField(row, ["ID", "id", "Id"]);
+            const nombre = getField(row, ["producto", "Producto", "PRODUCTO", "modelo", "Modelo"]);
+            const tipo = getField(row, ["Tipo", "tipo", "TIPO", "categoria", "Categoria"]);
+            const rawPrecio = getField(row, ["Precio", "precio", "PRECIO"]);
+            const rawStock = getField(row, ["Stock", "stock", "STOCK"]);
+            const estado = getField(row, ["Estado", "estado", "ESTADO"]);
+            const specs = getField(row, ["Especificaciones", "especificaciones", "ESPECIFICACIONES"]);
+            const foto = getField(row, ["Foto", "foto", "FOTO"]);
+            const stockNum = rawStock !== "" ? parseInt(rawStock, 10) : 1;
+            const isSold = estado.toLowerCase().includes("agotado") ||
+                           estado.toLowerCase().includes("vendido") ||
+                           (!isNaN(stockNum) && stockNum <= 0);
+
+            return {
+              _key: rawId || `ITEM-${idx + 1}`,
+              _rawId: rawId,
+              _nombre: nombre,
+              _tipo: tipo,
+              _priceNum: parsePriceNumber(rawPrecio),
+              _stockNum: isNaN(stockNum) ? 1 : Math.max(0, stockNum),
+              _isSold: isSold,
+              _specs: specs,
+              _foto: foto
+            };
+          })
+          .filter(item =>
+            item._nombre !== "" &&
+            item._nombre.toLowerCase() !== "producto" &&
+            item._rawId.toLowerCase() !== "id"
+          );
 
         buildFilters(allProducts);
         renderProducts();
       },
       error: function() {
-        document.getElementById("statusMsg").textContent = "Error al cargar el inventario.";
+        document.getElementById("statusMsg").textContent = "Error al cargar el inventario. Verifica el enlace CSV.";
       }
     });
   </script>
 </body>
 </html>
-```[cite: 4]
+```[cite: 3]
