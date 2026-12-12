@@ -1035,9 +1035,13 @@
     }
 
     function getSafePhotoUrl(url) {
-      const clean = String(url || "").trim();
-      return clean.startsWith("https://res.cloudinary.com/") ? clean : "";
-    }
+  const clean = String(url || "").trim();
+  if (!clean.startsWith("https://res.cloudinary.com/")) return "";
+  // Si el link ya trae transformaciones propias, se respeta tal cual
+  if (!clean.includes("/upload/") || /\/upload\/[^/]*(c_pad|e_trim)/.test(clean)) return clean;
+  // Recorta bordes, hace la foto cuadrada y rellena con el color del propio fondo
+  return clean.replace("/upload/", "/upload/f_auto,q_auto,e_trim:10/c_pad,w_800,h_800,b_auto/");
+}
 
     function svgPorTipo(tipo, nombre) {
       const t = norm(tipo + " " + nombre);
