@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://res.cloudinary.com data:; connect-src 'self' https://docs.google.com https://*.googleusercontent.com;" />
   <title>ELITE PC EC | Hardware • Gaming • Peripherals</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -68,6 +69,7 @@
     .logo-mark {
       width: 48px;
       height: 48px;
+      object-fit: contain;
       flex-shrink: 0;
     }
 
@@ -291,7 +293,7 @@
       }
     }
 
-    /* Tarjeta con lienzo blanco puro para fundirse con las fotos */
+    /* Tarjeta con lienzo blanco puro */
     .card {
       border: 1.5px solid var(--border);
       border-radius: 12px;
@@ -330,15 +332,23 @@
       justify-content: center;
     }
 
+    .img-wrap img.product-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 0.25s ease;
+    }
+
+    .img-wrap:hover img.product-photo,
+    .img-wrap:hover svg.product-art {
+      transform: scale(1.06);
+    }
+
     .img-wrap svg.product-art {
       width: 82%;
       height: 82%;
       object-fit: contain;
       transition: transform 0.25s ease;
-    }
-
-    .img-wrap:hover svg.product-art {
-      transform: scale(1.06);
     }
 
     .badge-cat, .badge-estado {
@@ -748,7 +758,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 2rem;
+      padding: 1.5rem;
+    }
+
+    .lightbox-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
     }
 
     .lightbox-visual svg {
@@ -819,14 +835,13 @@
     }
   </style>
 </head>
-<body>
+<body id="top">
 
   <!-- Header con Logotipo Oficial ELITE PC EC -->
   <header>
     <div class="header-inner">
       <a href="#top" class="logo-lockup" aria-label="ELITE PC EC Inicio">
-        <!-- SVG recreando exactamente el isotipo de microchip azul #0077E6 con monograma EP -->
-       <img class="logo-mark" src="logo.png" alt="ELITE PC EC">
+        <img class="logo-mark" src="logo.png" alt="ELITE PC EC" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect x=%2216%22 y=%2216%22 width=%2268%22 height=%2268%22 rx=%226%22 fill=%22none%22 stroke=%22%230077E6%22 stroke-width=%226%22/%3E%3Cpath d=%22M30 8V16M70 8V16M30 84V92M70 84V92M8 30H16M8 70H16M84 30H92M84 70H92%22 stroke=%22%230077E6%22 stroke-width=%226%22 stroke-linecap=%22square%22/%3E%3Cpath d=%22M46 28H28V72H46M28 50H44%22 fill=%22none%22 stroke=%22%230077E6%22 stroke-width=%226%22/%3E%3Cpath d=%22M54 72V28H66C73 28 77 32 77 39C77 46 73 50 66 50H54%22 fill=%22none%22 stroke=%22%23111827%22 stroke-width=%226%22/%3E%3C/svg%3E';" />
         <div class="logo-text-group">
           <div class="logo-title">ELITE PC EC</div>
           <div class="logo-subtitle">HARDWARE • GAMING • PERIPHERALS</div>
@@ -918,9 +933,9 @@
   <div class="toast" id="toast">Enlace copiado</div>
 
   <script>
+    const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRmfo1qnmXUMQAgEESHBPckShCO9AVYJm7NSOUM1wkJg6Ah54YPF5-6EjJaUrDd3WvR9cZcmZ-cDXLZ/pub?gid=0&single=true&output=csv";
     const WHATSAPP_NUMBER = "593961323817";
 
-    // Ilustraciones limpias sobre fondo blanco simulando fotos de estudio de hardware
     const PRODUCT_SVGS = {
       gpu: `<svg class="product-art" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
         <rect x="14" y="54" width="172" height="86" rx="10" fill="#18181b" stroke="#09090b" stroke-width="3"/>
@@ -928,26 +943,11 @@
         <rect x="38" y="140" width="76" height="9" rx="2" fill="#eab308"/>
         <circle cx="52" cy="97" r="22" fill="#09090b" stroke="#3f3f46" stroke-width="2"/>
         <circle cx="52" cy="97" r="7" fill="#0077E6"/>
-        <path d="M52 75C58 82 58 88 52 90M74 97C67 103 61 103 59 97M52 119C46 112 46 106 52 104M30 97C37 91 43 91 45 97" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
         <circle cx="102" cy="97" r="22" fill="#09090b" stroke="#3f3f46" stroke-width="2"/>
         <circle cx="102" cy="97" r="7" fill="#0077E6"/>
-        <path d="M102 75C108 82 108 88 102 90M124 97C117 103 111 103 109 97M102 119C96 112 96 106 102 104M80 97C87 91 93 91 95 97" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
         <circle cx="152" cy="97" r="22" fill="#09090b" stroke="#3f3f46" stroke-width="2"/>
         <circle cx="152" cy="97" r="7" fill="#0077E6"/>
-        <path d="M152 75C158 82 158 88 152 90M174 97C167 103 161 103 159 97M152 119C146 112 146 106 152 104M130 97C137 91 143 91 145 97" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
         <line x1="26" y1="62" x2="174" y2="62" stroke="#0077E6" stroke-width="3" stroke-dasharray="16 6"/>
-      </svg>`,
-      gpuWhite: `<svg class="product-art" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="18" y="56" width="164" height="84" rx="10" fill="#f4f4f5" stroke="#cbd5e1" stroke-width="3"/>
-        <path d="M18 70H10V132H18" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
-        <rect x="42" y="140" width="74" height="8" rx="2" fill="#eab308"/>
-        <circle cx="66" cy="98" r="27" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
-        <circle cx="66" cy="98" r="8" fill="#0077E6"/>
-        <path d="M66 71C73 79 73 87 66 89M93 98C85 105 77 105 75 98M66 125C59 117 59 109 66 107M39 98C47 91 55 91 57 98" stroke="#0077E6" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="134" cy="98" r="27" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
-        <circle cx="134" cy="98" r="8" fill="#0077E6"/>
-        <path d="M134 71C141 79 141 87 134 89M161 98C153 105 145 105 143 98M134 125C127 117 127 109 134 107M107 98C115 91 123 91 125 98" stroke="#0077E6" stroke-width="2" stroke-linecap="round"/>
-        <text x="100" y="67" text-anchor="middle" fill="#64748b" font-family="Orbitron, sans-serif" font-size="7" font-weight="800">AERO OC</text>
       </svg>`,
       pc: `<svg class="product-art" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
         <rect x="44" y="16" width="112" height="166" rx="10" fill="#f8fafc" stroke="#18181b" stroke-width="3"/>
@@ -955,155 +955,111 @@
         <circle cx="100" cy="64" r="22" stroke="#0077E6" stroke-width="3.5" fill="rgba(0,119,230,0.18)"/>
         <circle cx="100" cy="64" r="8" fill="#38bdf8"/>
         <rect x="64" y="102" width="72" height="14" rx="3" fill="#1e293b" stroke="#0077E6" stroke-width="2"/>
-        <line x1="70" y1="109" x2="116" y2="109" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
         <circle cx="76" cy="140" r="11" stroke="#38bdf8" stroke-width="2.2"/>
         <circle cx="102" cy="140" r="11" stroke="#0077E6" stroke-width="2.2"/>
         <circle cx="128" cy="140" r="11" stroke="#38bdf8" stroke-width="2.2"/>
-        <rect x="56" y="182" width="16" height="6" rx="2" fill="#18181b"/>
-        <rect x="128" y="182" width="16" height="6" rx="2" fill="#18181b"/>
       </svg>`,
       cpu: `<svg class="product-art" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="40" y="40" width="120" height="120" rx="12" fill="#047857" stroke="#065f46" stroke-width="3"/>
+        <rect x="40" y="40" width="120" height="120" rx="12" fill="#0077E6" stroke="#005bb5" stroke-width="3"/>
         <path d="M56 54H82V64H118V54H144V82H134V118H144V146H118V136H82V146H56V118H66V82H56V54Z" fill="#e4e4e7" stroke="#a1a1aa" stroke-width="2.5"/>
-        <rect x="78" y="78" width="44" height="44" rx="6" fill="#18181b"/>
-        <text x="100" y="97" text-anchor="middle" fill="#38bdf8" font-family="Orbitron, sans-serif" font-size="11" font-weight="900">RYZEN</text>
-        <text x="100" y="111" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="8" font-weight="700">7800X3D</text>
-        <circle cx="50" cy="50" r="3.5" fill="#f59e0b"/>
+        <rect x="76" y="76" width="48" height="48" rx="6" fill="#09090b"/>
+        <text x="100" y="98" text-anchor="middle" fill="#38bdf8" font-family="Orbitron, sans-serif" font-size="11" font-weight="900">CPU</text>
+        <text x="100" y="112" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="8" font-weight="700">ELITE PC</text>
       </svg>`,
       monitor: `<svg class="product-art" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
         <rect x="16" y="32" width="168" height="104" rx="8" fill="#18181b" stroke="#09090b" stroke-width="3"/>
         <rect x="24" y="40" width="152" height="86" rx="4" fill="#09090b"/>
         <path d="M32 114L72 72L104 96L144 54L168 82" stroke="#0077E6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M32 118L82 86L116 106L168 66" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
         <path d="M88 136L80 166H120L112 136" fill="#27272a" stroke="#09090b" stroke-width="2.5"/>
         <path d="M56 166H144" stroke="#09090b" stroke-width="5" stroke-linecap="round"/>
       </svg>`,
       ram: `<svg class="product-art" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
         <rect x="22" y="54" width="156" height="36" rx="5" fill="#18181b" stroke="#09090b" stroke-width="2.5"/>
         <rect x="26" y="48" width="148" height="8" rx="3" fill="#0077E6"/>
-        <rect x="34" y="90" width="132" height="6" fill="#eab308"/>
         <rect x="22" y="112" width="156" height="36" rx="5" fill="#18181b" stroke="#09090b" stroke-width="2.5"/>
         <rect x="26" y="106" width="148" height="8" rx="3" fill="#38bdf8"/>
-        <rect x="34" y="148" width="132" height="6" fill="#eab308"/>
-        <text x="100" y="76" text-anchor="middle" fill="#ffffff" font-family="Orbitron, sans-serif" font-size="9" font-weight="800">VENGEANCE DDR5</text>
-        <text x="100" y="134" text-anchor="middle" fill="#ffffff" font-family="Orbitron, sans-serif" font-size="9" font-weight="800">32GB 6000MHz</text>
       </svg>`,
       ssd: `<svg class="product-art" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
         <rect x="20" y="76" width="160" height="48" rx="4" fill="#18181b" stroke="#09090b" stroke-width="2.5"/>
         <rect x="20" y="84" width="10" height="32" fill="#eab308"/>
         <rect x="42" y="84" width="68" height="32" rx="2" fill="#27272a" stroke="#0077E6" stroke-width="1.5"/>
-        <text x="76" y="103" text-anchor="middle" fill="#ffffff" font-family="Orbitron, sans-serif" font-size="9" font-weight="800">KC3000 1TB</text>
-        <rect x="120" y="86" width="22" height="28" rx="2" fill="#3f3f46"/>
-        <rect x="148" y="86" width="22" height="28" rx="2" fill="#3f3f46"/>
       </svg>`,
       psu: `<svg class="product-art" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
         <rect x="28" y="48" width="144" height="104" rx="8" fill="#18181b" stroke="#09090b" stroke-width="3"/>
         <circle cx="80" cy="100" r="36" fill="#09090b" stroke="#3f3f46" stroke-width="2.5"/>
-        <circle cx="80" cy="100" r="24" stroke="#0077E6" stroke-width="2"/>
         <circle cx="80" cy="100" r="10" fill="#0077E6"/>
-        <rect x="128" y="64" width="32" height="20" rx="3" fill="#09090b" stroke="#0077E6" stroke-width="1.5"/>
-        <text x="144" y="77" text-anchor="middle" fill="#38bdf8" font-family="Orbitron, sans-serif" font-size="8" font-weight="800">850W</text>
-        <text x="144" y="106" text-anchor="middle" fill="#a1a1aa" font-family="Inter, sans-serif" font-size="7" font-weight="700">PLATINUM</text>
-        <text x="144" y="122" text-anchor="middle" fill="#ffffff" font-family="Orbitron, sans-serif" font-size="8" font-weight="800">THOR</text>
       </svg>`,
       mouse: `<svg class="product-art" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
         <rect x="64" y="26" width="72" height="148" rx="36" fill="#f8fafc" stroke="#18181b" stroke-width="3.5"/>
         <line x1="100" y1="26" x2="100" y2="86" stroke="#cbd5e1" stroke-width="2.5"/>
         <path d="M64 86H136" stroke="#cbd5e1" stroke-width="2.5"/>
         <rect x="94" y="46" width="12" height="26" rx="6" fill="#18181b"/>
-        <path d="M78 126C88 136 112 136 122 126" stroke="#0077E6" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="100" cy="148" r="4" fill="#0077E6"/>
       </svg>`
     };
-
-const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRmfo1qnmXUMQAgEESHBPckShCO9AVYJm7NSOUM1wkJg6Ah54YPF5-6EjJaUrDd3WvR9cZcmZ-cDXLZ/pub?gid=0&single=true&output=csv";
-
-function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();}
-
-function num(s){
-  s=String(s||"").replace(/[^0-9.,]/g,"");
-  const c=s.lastIndexOf(","), p=s.lastIndexOf(".");
-  if(c>-1&&p>-1) s = c>p ? s.replace(/\./g,"").replace(",",".") : s.replace(/,/g,"");
-  else if(c>-1) s = /,\d{1,2}$/.test(s) ? s.replace(",",".") : s.replace(/,/g,"");
-  return parseFloat(s);
-}
-
-function parseCSV(t){
-  const filas=[]; let f=[], c="", q=false;
-  for(let i=0;i<t.length;i++){
-    const ch=t[i];
-    if(q){ if(ch==='"'){ if(t[i+1]==='"'){c+='"';i++;} else q=false; } else c+=ch; }
-    else if(ch==='"') q=true;
-    else if(ch===','){ f.push(c); c=""; }
-    else if(ch==='\n'||ch==='\r'){ if(ch==='\r'&&t[i+1]==='\n') i++; f.push(c); c=""; filas.push(f); f=[]; }
-    else c+=ch;
-  }
-  if(c!==""||f.length){ f.push(c); filas.push(f); }
-  return filas;
-}
-
-// Elige el dibujo según el tipo o el nombre del producto
-function svgPorTipo(tipo, nombre){
-  const t = norm(tipo+" "+nombre);
-  if(/armada|\bpc\b gamer|pc gamer/.test(norm(tipo))) return "pc";
-  if(/gpu|grafica|video|rtx|radeon/.test(t)) return "gpu";
-  if(/procesador|cpu|ryzen|core/.test(t)) return "cpu";
-  if(/monitor|pantalla/.test(t)) return "monitor";
-  if(/\bram\b|memoria/.test(t)) return "ram";
-  if(/ssd|nvme|disco|almacen/.test(t)) return "ssd";
-  if(/fuente|psu/.test(t)) return "psu";
-  if(/mouse|teclado|audifono|periferico/.test(t)) return "mouse";
-  return "gpu";
-}
-
-// Traduce tu columna Estado a lo que muestra la página
-function estadoPublico(estado, stock){
-  const e = norm(estado);
-  if(e.includes("agotado") || e.includes("no disponible") || stock<=0) return "Agotado";
-  return "Disponible"; // "En stock" y "Es necesario volver a comprar" (con stock) se ven normal
-}
-
-async function cargarCatalogo(){
-  const st = document.getElementById("statusMsg");
-  st.style.display = "block"; st.textContent = "Cargando catálogo…";
-  try{
-    const res = await fetch(SHEET_URL, {cache:"no-store"});
-    if(!res.ok) throw new Error(res.status);
-    const filas = parseCSV(await res.text()).filter(r=>r.some(x=>x.trim()));
-    const cab = filas.shift().map(norm);
-    const col = n => cab.indexOf(n);
-    allProducts = filas.map(r=>{
-      const g = n => col(n)<0 ? "" : (r[col(n)]||"").trim();
-      const stock = parseInt(g("stock"),10) || 0;
-      return {
-        id: g("id"), producto: g("producto"),
-        categoria: g("tipo") || "Otros",
-        marca: g("marca") || g("tipo"),
-        especificaciones: g("especificaciones"),
-        precio: num(g("precio")), stock,
-        estado: estadoPublico(g("estado"), stock),
-        oculto: norm(g("estado")).includes("oculto"),
-        svgKey: svgPorTipo(g("tipo"), g("producto"))
-      };
-    }).filter(p => p.id && p.producto && !isNaN(p.precio) && !p.oculto);
-    if(!allProducts.length) throw new Error("hoja vacía");
-    st.style.display = "none";
-    buildFilters(allProducts);
-    renderProducts();
-  }catch(e){
-    console.warn("No se pudo leer la hoja", e);
-    st.textContent = "No pudimos cargar el catálogo. Escríbenos por WhatsApp y te ayudamos.";
-  }
-}
-cargarCatalogo();
 
     let allProducts = [];
     let selectedCat = "Todos";
     let sharedItemId = new URLSearchParams(window.location.search).get("item");
     let cart = {};
 
-    function formatPrice(num) {
-      return `$${Number(num).toLocaleString("en-US", {
+    function norm(s) {
+      return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    }
+
+    function num(s) {
+      s = String(s || "").replace(/[^0-9.,]/g, "");
+      const c = s.lastIndexOf(","), p = s.lastIndexOf(".");
+      if (c > -1 && p > -1) s = c > p ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
+      else if (c > -1) s = /,\d{1,2}$/.test(s) ? s.replace(",", ".") : s.replace(/,/g, "");
+      return parseFloat(s);
+    }
+
+    function parseCSV(t) {
+      const filas = []; let f = [], c = "", q = false;
+      for (let i = 0; i < t.length; i++) {
+        const ch = t[i];
+        if (q) {
+          if (ch === '"') {
+            if (t[i + 1] === '"') { c += '"'; i++; }
+            else q = false;
+          } else c += ch;
+        } else if (ch === '"') q = true;
+        else if (ch === ',') { f.push(c); c = ""; }
+        else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && t[i + 1] === '\n') i++;
+          f.push(c); c = ""; filas.push(f); f = [];
+        } else c += ch;
+      }
+      if (c !== "" || f.length) { f.push(c); filas.push(f); }
+      return filas;
+    }
+
+    function getSafePhotoUrl(url) {
+      const clean = String(url || "").trim();
+      return clean.startsWith("https://res.cloudinary.com/") ? clean : "";
+    }
+
+    function svgPorTipo(tipo, nombre) {
+      const t = norm(tipo + " " + nombre);
+      if (/armada|\bpc\b gamer|pc gamer/.test(norm(tipo))) return "pc";
+      if (/gpu|grafica|video|rtx|radeon/.test(t)) return "gpu";
+      if (/procesador|cpu|ryzen|core|intel|amd/.test(t)) return "cpu";
+      if (/monitor|pantalla/.test(t)) return "monitor";
+      if (/\bram\b|memoria/.test(t)) return "ram";
+      if (/ssd|nvme|disco|almacen/.test(t)) return "ssd";
+      if (/fuente|psu/.test(t)) return "psu";
+      if (/mouse|teclado|audifono|periferico/.test(t)) return "mouse";
+      return "gpu";
+    }
+
+    function estadoPublico(estado, stock) {
+      const e = norm(estado);
+      if (e.includes("agotado") || e.includes("no disponible") || stock <= 0) return "Agotado";
+      return "Disponible";
+    }
+
+    function formatPrice(val) {
+      return `$${Number(val).toLocaleString("en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       })}`;
@@ -1135,6 +1091,7 @@ cargarCatalogo();
     function buildFilters(products) {
       const container = document.getElementById("filterContainer");
       const toggleLabel = container.querySelector(".toggle-sold");
+      container.querySelectorAll(".filter-btn:not([data-cat='Todos'])").forEach(el => el.remove());
       const cats = [...new Set(products.map(p => p.categoria.trim()).filter(Boolean))];
 
       cats.forEach(cat => {
@@ -1264,7 +1221,21 @@ cargarCatalogo();
     }
 
     function openLightbox(item) {
-      document.getElementById("lightboxVisual").innerHTML = PRODUCT_SVGS[item.svgKey] || PRODUCT_SVGS.gpu;
+      const visual = document.getElementById("lightboxVisual");
+      visual.replaceChildren();
+
+      if (item.foto) {
+        const img = document.createElement("img");
+        img.src = item.foto;
+        img.alt = item.producto;
+        img.onerror = () => {
+          visual.innerHTML = PRODUCT_SVGS[item.svgKey] || PRODUCT_SVGS.gpu;
+        };
+        visual.appendChild(img);
+      } else {
+        visual.innerHTML = PRODUCT_SVGS[item.svgKey] || PRODUCT_SVGS.gpu;
+      }
+
       document.getElementById("lightboxTitle").textContent = item.producto;
       document.getElementById("lightboxMeta").textContent = `${item.marca} • ${item.categoria} • Cód #${item.id}`;
       document.getElementById("lightboxPrice").textContent = formatPrice(item.precio);
@@ -1361,7 +1332,20 @@ cargarCatalogo();
         artContainer.style.display = "flex";
         artContainer.style.alignItems = "center";
         artContainer.style.justifyContent = "center";
-        artContainer.innerHTML = PRODUCT_SVGS[item.svgKey] || PRODUCT_SVGS.gpu;
+
+        if (item.foto) {
+          const img = document.createElement("img");
+          img.className = "product-photo";
+          img.src = item.foto;
+          img.alt = item.producto;
+          img.loading = "lazy";
+          img.onerror = () => {
+            artContainer.innerHTML = PRODUCT_SVGS[item.svgKey] || PRODUCT_SVGS.gpu;
+          };
+          artContainer.appendChild(img);
+        } else {
+          artContainer.innerHTML = PRODUCT_SVGS[item.svgKey] || PRODUCT_SVGS.gpu;
+        }
         imgWrap.appendChild(artContainer);
 
         const body = document.createElement("div");
@@ -1438,6 +1422,52 @@ cargarCatalogo();
       });
     }
 
+    async function cargarCatalogo() {
+      const st = document.getElementById("statusMsg");
+      st.style.display = "block";
+      st.textContent = "Cargando catálogo de ELITE PC EC...";
+      try {
+        const res = await fetch(SHEET_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error(res.status);
+        const filas = parseCSV(await res.text()).filter(r => r.some(x => x.trim()));
+        const cab = filas.shift().map(norm);
+        const col = n => cab.indexOf(n);
+
+        allProducts = filas.map(r => {
+          const g = n => col(n) < 0 ? "" : (r[col(n)] || "").trim();
+          const stock = parseInt(g("stock"), 10) || 0;
+          return {
+            id: g("id"),
+            producto: g("producto"),
+            categoria: g("tipo") || "Otros",
+            marca: g("marca") || g("tipo"),
+            especificaciones: g("especificaciones"),
+            precio: num(g("precio")),
+            stock,
+            estado: estadoPublico(g("estado"), stock),
+            oculto: norm(g("estado")).includes("oculto"),
+            foto: getSafePhotoUrl(g("foto")),
+            svgKey: svgPorTipo(g("tipo"), g("producto"))
+          };
+        }).filter(p =>
+          p.id &&
+          norm(p.id) !== "id" &&
+          p.producto &&
+          norm(p.producto) !== "producto" &&
+          !isNaN(p.precio) &&
+          !p.oculto
+        );
+
+        if (!allProducts.length) throw new Error("hoja vacía");
+        st.style.display = "none";
+        buildFilters(allProducts);
+        renderProducts();
+      } catch (e) {
+        console.warn("No se pudo leer la hoja", e);
+        st.textContent = "No pudimos cargar el catálogo. Escríbenos por WhatsApp y te ayudamos.";
+      }
+    }
+
     document.getElementById("searchInput").addEventListener("input", renderProducts);
     document.getElementById("sortSelect").addEventListener("change", renderProducts);
     document.getElementById("hideSoldCheckbox").addEventListener("change", renderProducts);
@@ -1493,9 +1523,7 @@ cargarCatalogo();
       if (e.target.id === "cartModal") document.getElementById("cartModal").classList.remove("open");
     });
 
-    allProducts = SAMPLE_PRODUCTS;
-    buildFilters(allProducts);
-    renderProducts();
+    cargarCatalogo();
   </script>
 </body>
 </html>
