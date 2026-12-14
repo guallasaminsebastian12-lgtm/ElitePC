@@ -24,8 +24,7 @@
 --whatsapp: #22c55e;
 --whatsapp-hover: #16a34a;
 --sold: #dc2626;
---cart-dark: #141416;
---cart-accent: #fde047;
+--cart-dark: #111113;
 --radius-xl: 22px;
 --radius-lg: 16px;
 --radius-md: 12px;
@@ -568,122 +567,211 @@ font-weight: 700;
 text-align: center;
 }
 
-/* Barra flotante inferior */
+/* =========================================================
+   BARRA FLOTANTE INFERIOR (ESTILO APP DRIBBBLE)
+   ========================================================= */
 .cart-bar {
 position: fixed;
 bottom: 1.15rem;
 left: 50%;
-transform: translateX(-50%);
-width: calc(100% - 1.75rem);
-max-width: 520px;
-background: var(--cart-dark);
+transform: translateX(-50%) translateY(120%);
+opacity: 0;
+pointer-events: none;
+width: calc(100% - 1.5rem);
+max-width: 480px;
+background: rgba(17, 17, 19, 0.94);
+backdrop-filter: blur(16px);
+-webkit-backdrop-filter: blur(16px);
+border: 1px solid rgba(255, 255, 255, 0.08);
 color: #fff;
-padding: 0.65rem 0.75rem 0.65rem 1.25rem;
+padding: 0.55rem 0.6rem 0.55rem 0.8rem;
 border-radius: 999px;
-display: none;
+display: flex;
 align-items: center;
 justify-content: space-between;
-box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
+gap: 0.75rem;
+box-shadow: 0 20px 40px rgba(0, 0, 0, 0.32);
 z-index: 30;
 cursor: pointer;
-transition: transform 0.2s ease;
-}
-.cart-bar:hover {
-transform: translateX(-50%) translateY(-2px);
+transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.25s ease;
 }
 .cart-bar.visible {
+transform: translateX(-50%) translateY(0);
+opacity: 1;
+pointer-events: auto;
+}
+.cart-bar.bump {
+animation: cartBump 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes cartBump {
+0% { transform: translateX(-50%) scale(1); }
+50% { transform: translateX(-50%) scale(1.04); }
+100% { transform: translateX(-50%) scale(1); }
+}
+.cart-bar-left {
 display: flex;
+align-items: center;
+gap: 0.7rem;
+min-width: 0;
+}
+.cart-bar-thumbs {
+display: flex;
+align-items: center;
+}
+.cart-bar-thumb {
+width: 34px;
+height: 34px;
+border-radius: 50%;
+background: #ffffff;
+border: 2px solid #141416;
+padding: 4px;
+margin-left: -10px;
+display: flex;
+align-items: center;
+justify-content: center;
+overflow: hidden;
+flex-shrink: 0;
+}
+.cart-bar-thumb:first-child { margin-left: 0; }
+.cart-bar-thumb img, .cart-bar-thumb svg {
+width: 100%;
+height: 100%;
+object-fit: contain;
 }
 .cart-bar-count {
-font-size: 0.72rem;
+font-size: 0.7rem;
 color: #a1a1aa;
 font-weight: 600;
+line-height: 1.2;
 }
 .cart-bar-total {
 font-family: 'Orbitron', sans-serif;
-font-size: 0.98rem;
+font-size: 0.96rem;
 font-weight: 800;
 color: #ffffff;
 }
 .cart-bar-btn {
-background: var(--cart-accent);
-color: var(--text);
-padding: 0.6rem 1.1rem;
+background: var(--brand-blue);
+color: #ffffff;
+padding: 0.65rem 1.1rem;
 border-radius: 999px;
-font-size: 0.8rem;
+font-size: 0.78rem;
 font-weight: 800;
+white-space: nowrap;
+display: inline-flex;
+align-items: center;
+gap: 0.35rem;
+transition: background 0.2s;
+}
+.cart-bar:hover .cart-bar-btn {
+background: #1d8bf8;
 }
 
 /* =========================================================
-   MODAL CARRITO ESTILO DRIBBBLE (Referencia image_ceedc9)
+   MODALES Y CARRITO BOTTOM-SHEET
    ========================================================= */
 .modal-backdrop {
 position: fixed;
 inset: 0;
-background: rgba(17, 17, 19, 0.68);
+background: rgba(10, 10, 12, 0.62);
 backdrop-filter: blur(8px);
 -webkit-backdrop-filter: blur(8px);
-display: none;
+display: flex;
 align-items: center;
 justify-content: center;
 padding: 1rem;
 z-index: 50;
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.25s ease;
 }
 .modal-backdrop.open {
-display: flex;
+opacity: 1;
+pointer-events: auto;
+}
+.modal-backdrop.sheet-backdrop {
+align-items: flex-end;
+padding: 0;
+}
+@media (min-width: 640px) {
+.modal-backdrop.sheet-backdrop {
+align-items: center;
+padding: 1.25rem;
+}
 }
 
 .cart-sheet-card {
-background: #ffffff;
+background: var(--cart-dark);
+color: #ffffff;
 width: 100%;
-max-width: 410px;
-border-radius: 34px;
+max-width: 440px;
+border-radius: 28px 28px 0 0;
 overflow: hidden;
 display: flex;
 flex-direction: column;
 max-height: 90vh;
-box-shadow: 0 28px 70px rgba(0, 0, 0, 0.35);
+border: 1px solid rgba(255, 255, 255, 0.08);
+box-shadow: 0 -10px 50px rgba(0, 0, 0, 0.45);
+transform: translateY(100%);
+transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.modal-backdrop.open .cart-sheet-card {
+transform: translateY(0);
+}
+@media (min-width: 640px) {
+.cart-sheet-card {
+border-radius: 28px;
+transform: translateY(24px) scale(0.97);
+}
+.modal-backdrop.open .cart-sheet-card {
+transform: translateY(0) scale(1);
+}
 }
 
-/* Cabecera blanca superior */
-.cart-top-white {
-padding: 1.45rem 1.5rem 1.15rem;
-background: #ffffff;
+.cart-handle {
+width: 40px;
+height: 4px;
+border-radius: 999px;
+background: rgba(255, 255, 255, 0.2);
+margin: 0.75rem auto 0.25rem;
+flex-shrink: 0;
+}
+
+.cart-header {
+padding: 0.75rem 1.25rem 1rem;
 display: flex;
 align-items: center;
 justify-content: space-between;
+border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.cart-title-group {
+display: flex;
+align-items: center;
+gap: 0.6rem;
 }
 .cart-top-title {
-font-size: 1.65rem;
+font-size: 1.25rem;
 font-weight: 800;
-letter-spacing: -0.6px;
-color: var(--text);
+letter-spacing: -0.4px;
+color: #ffffff;
 }
-.cart-top-right {
-display: flex;
-align-items: center;
-gap: 0.55rem;
-}
-.cart-count-circle {
-width: 36px;
-height: 36px;
-border-radius: 50%;
-background: var(--cart-accent);
-color: var(--text);
-font-size: 0.88rem;
+.cart-count-pill {
+background: rgba(0, 119, 230, 0.2);
+color: #38bdf8;
+border: 1px solid rgba(56, 189, 248, 0.3);
+font-size: 0.74rem;
 font-weight: 800;
-display: flex;
-align-items: center;
-justify-content: center;
+padding: 0.2rem 0.6rem;
+border-radius: 999px;
 }
 .cart-close-btn {
-width: 36px;
-height: 36px;
+width: 34px;
+height: 34px;
 border-radius: 50%;
-background: var(--surface);
+background: rgba(255, 255, 255, 0.08);
 border: none;
-color: var(--text);
-font-size: 1.25rem;
+color: #e4e4e7;
+font-size: 1.2rem;
 cursor: pointer;
 display: flex;
 align-items: center;
@@ -691,48 +779,34 @@ justify-content: center;
 transition: background 0.15s;
 }
 .cart-close-btn:hover {
-background: var(--surface-hover);
+background: rgba(255, 255, 255, 0.16);
 }
 
-/* Cuerpo oscuro curvo con muesca superior */
-.cart-dark-body {
-position: relative;
-background: var(--cart-dark);
-color: #ffffff;
-border-radius: 32px 32px 0 0;
-padding: 1.35rem 1.35rem 1.45rem;
-display: flex;
-flex-direction: column;
-flex: 1;
-min-height: 0;
-}
-.cart-notch-bar {
-width: 38px;
-height: 4px;
-border-radius: 999px;
-background: rgba(255, 255, 255, 0.22);
-margin: -0.45rem auto 1.1rem;
-}
-
-.cart-items {
+.cart-body {
+padding: 1rem 1.25rem;
 overflow-y: auto;
 display: flex;
 flex-direction: column;
-gap: 0.95rem;
-padding-right: 0.2rem;
-margin-bottom: 1.15rem;
+gap: 0.75rem;
+flex: 1;
+min-height: 0;
 scrollbar-width: thin;
 scrollbar-color: #3f3f46 transparent;
 }
+
 .cart-item {
+background: #1b1b1f;
+border: 1px solid rgba(255, 255, 255, 0.06);
+border-radius: 18px;
+padding: 0.7rem;
 display: flex;
 align-items: center;
-gap: 0.85rem;
+gap: 0.8rem;
 }
-.cart-item-avatar {
-width: 54px;
-height: 54px;
-border-radius: 50%;
+.cart-item-thumb {
+width: 60px;
+height: 60px;
+border-radius: 14px;
 background: #ffffff;
 padding: 6px;
 flex-shrink: 0;
@@ -741,227 +815,201 @@ align-items: center;
 justify-content: center;
 overflow: hidden;
 }
-.cart-item-avatar img {
+.cart-item-thumb img, .cart-item-thumb svg {
 width: 100%;
 height: 100%;
 object-fit: contain;
-}
-.cart-item-avatar svg {
-width: 82%;
-height: 82%;
 }
 .cart-item-info {
 flex: 1;
 min-width: 0;
 }
+.cart-item-top {
+display: flex;
+justify-content: space-between;
+align-items: flex-start;
+gap: 0.4rem;
+}
 .cart-item-name {
-font-size: 0.88rem;
+font-size: 0.85rem;
 font-weight: 700;
 color: #ffffff;
-white-space: nowrap;
+line-height: 1.25;
+display: -webkit-box;
+-webkit-line-clamp: 2;
+-webkit-box-orient: vertical;
 overflow: hidden;
-text-overflow: ellipsis;
 }
-.cart-item-sub {
-display: flex;
-align-items: center;
-gap: 0.5rem;
-margin-top: 0.25rem;
-}
-.cart-item-brand {
-font-size: 0.72rem;
-color: #8e8e93;
-font-weight: 500;
-}
-.qty-mini {
-display: inline-flex;
-align-items: center;
-gap: 0.35rem;
-background: rgba(255, 255, 255, 0.1);
-padding: 0.12rem 0.42rem;
-border-radius: 999px;
-}
-.qty-btn {
+.btn-remove-item {
 background: none;
 border: none;
-color: #ffffff;
-font-size: 0.82rem;
-font-weight: 800;
+color: #71717a;
 cursor: pointer;
-padding: 0 0.2rem;
-}
-.qty-val {
-font-size: 0.74rem;
-font-weight: 700;
-color: var(--cart-accent);
-}
-
-/* Píldora blanca de precio a la derecha */
-.cart-price-pill {
-background: #ffffff;
-color: var(--text);
-font-size: 0.78rem;
-font-weight: 800;
-padding: 0.42rem 0.78rem;
-border-radius: 999px;
-white-space: nowrap;
-flex-shrink: 0;
-}
-
-/* Tarjeta amarilla estilo ticket con collage */
-.cart-summary-ticket {
-position: relative;
-background: var(--cart-accent);
-color: var(--text);
-border-radius: 24px;
-padding: 1.15rem 1.25rem;
-margin-bottom: 1.05rem;
-overflow: hidden;
-}
-/* Muescas circulares superior e inferior simulando el ticket de la referencia */
-.cart-summary-ticket::before,
-.cart-summary-ticket::after {
-content: "";
-position: absolute;
-left: 50%;
-transform: translateX(-50%);
-width: 46px;
-height: 12px;
-background: var(--cart-dark);
-}
-.cart-summary-ticket::before {
-top: -6px;
-border-radius: 0 0 14px 14px;
-}
-.cart-summary-ticket::after {
-bottom: -6px;
-border-radius: 14px 14px 0 0;
-}
-
-.ticket-row-top {
+padding: 2px;
+border-radius: 6px;
 display: flex;
-justify-content: space-between;
 align-items: center;
-font-size: 0.78rem;
-font-weight: 600;
-color: rgba(17, 17, 19, 0.78);
-margin-bottom: 0.75rem;
+transition: color 0.15s;
 }
-.ticket-row-top strong {
-font-size: 0.85rem;
-font-weight: 800;
-color: var(--text);
+.btn-remove-item:hover { color: #f87171; }
+.btn-remove-item svg { width: 15px; height: 15px; }
+
+.cart-item-meta {
+font-size: 0.7rem;
+color: #8e8e93;
+margin: 0.2rem 0 0.45rem;
 }
-.ticket-row-bottom {
+.cart-item-bottom {
 display: flex;
+align-items: center;
 justify-content: space-between;
-align-items: flex-end;
 gap: 0.5rem;
 }
-.ticket-total-label {
-font-size: 0.78rem;
-font-weight: 700;
-color: rgba(17, 17, 19, 0.82);
-margin-bottom: 0.15rem;
-}
-.ticket-total-amount {
-font-size: 1.48rem;
+.cart-item-price {
+font-family: 'Orbitron', sans-serif;
+font-size: 0.86rem;
 font-weight: 800;
-letter-spacing: -0.5px;
-color: var(--text);
-line-height: 1.1;
+color: #38bdf8;
 }
 
-/* Mini collage apilado en la esquina inferior derecha */
-.ticket-collage {
-display: flex;
+.qty-stepper {
+display: inline-flex;
 align-items: center;
-padding-right: 0.15rem;
+background: #27272c;
+border-radius: 999px;
+padding: 2px;
+gap: 0.2rem;
 }
-.ticket-thumb {
-width: 42px;
-height: 42px;
-border-radius: 12px;
-background: #ffffff;
-padding: 4px;
-box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
-display: flex;
-align-items: center;
-justify-content: center;
-margin-left: -12px;
-border: 2px solid var(--cart-accent);
-}
-.ticket-thumb:first-child {
-margin-left: 0;
-transform: rotate(-6deg);
-}
-.ticket-thumb:nth-child(2) {
-transform: rotate(4deg);
-}
-.ticket-thumb:nth-child(3) {
-transform: rotate(-3deg);
-}
-.ticket-thumb img,
-.ticket-thumb svg {
-width: 100%;
-height: 100%;
-object-fit: contain;
-}
-
-/* Botón píldora gigante inferior hacia WhatsApp */
-.btn-wa-pill-cta {
-width: 100%;
-background: #ffffff;
-color: var(--text);
+.qty-btn {
+width: 26px;
+height: 26px;
+border-radius: 50%;
+background: #35353c;
 border: none;
-padding: 0.55rem 0.55rem 0.55rem 1.5rem;
-border-radius: 999px;
-display: flex;
-align-items: center;
-justify-content: space-between;
-cursor: pointer;
-transition: transform 0.18s ease, box-shadow 0.18s ease;
-box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-}
-.btn-wa-pill-cta:hover {
-transform: translateY(-2px);
-box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-}
-.btn-wa-pill-text {
-font-size: 0.94rem;
-font-weight: 800;
-color: var(--text);
-}
-.btn-wa-pill-circle {
-width: 52px;
-height: 44px;
-border-radius: 999px;
-background: #22c55e;
 color: #ffffff;
+font-size: 0.9rem;
+font-weight: 700;
+cursor: pointer;
 display: flex;
 align-items: center;
 justify-content: center;
-font-size: 0.95rem;
+transition: background 0.15s;
+}
+.qty-btn:hover { background: var(--brand-blue); }
+.qty-val {
+min-width: 22px;
+text-align: center;
+font-size: 0.78rem;
 font-weight: 800;
-letter-spacing: -1px;
+color: #ffffff;
 }
 
-.cart-bottom-actions {
+/* Preferencias rápidas de entrega y pago */
+.cart-options {
+padding: 0.85rem 1.25rem;
+background: #161619;
+border-top: 1px solid rgba(255, 255, 255, 0.06);
+display: flex;
+flex-direction: column;
+gap: 0.65rem;
+}
+.option-group-label {
+font-size: 0.68rem;
+font-weight: 700;
+text-transform: uppercase;
+letter-spacing: 0.6px;
+color: #8e8e93;
+margin-bottom: 0.3rem;
+}
+.pill-selector {
+display: flex;
+gap: 0.4rem;
+flex-wrap: wrap;
+}
+.pill-opt {
+flex: 1;
+background: #222227;
+color: #a1a1aa;
+border: 1px solid rgba(255, 255, 255, 0.06);
+padding: 0.45rem 0.65rem;
+border-radius: 10px;
+font-size: 0.74rem;
+font-weight: 700;
+cursor: pointer;
+text-align: center;
+transition: all 0.18s ease;
+}
+.pill-opt.active {
+background: rgba(0, 119, 230, 0.18);
+color: #ffffff;
+border-color: var(--brand-blue);
+}
+
+/* Pie fijo con Total + CTA WhatsApp */
+.cart-footer {
+padding: 1rem 1.25rem 1.25rem;
+background: var(--cart-dark);
+border-top: 1px solid rgba(255, 255, 255, 0.08);
+display: flex;
+flex-direction: column;
+gap: 0.85rem;
+}
+.cart-summary-row {
+display: flex;
+justify-content: space-between;
+align-items: baseline;
+}
+.cart-total-label {
+font-size: 0.8rem;
+color: #a1a1aa;
+font-weight: 600;
+}
+.cart-total-amount {
+font-family: 'Orbitron', sans-serif;
+font-size: 1.35rem;
+font-weight: 800;
+color: #ffffff;
+}
+.btn-wa-checkout {
+width: 100%;
+background: #22c55e;
+color: #052e16;
+border: none;
+padding: 0.9rem 1.2rem;
+border-radius: 16px;
+font-size: 0.92rem;
+font-weight: 800;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 0.55rem;
+box-shadow: 0 10px 24px rgba(34, 197, 94, 0.25);
+transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+.btn-wa-checkout:hover {
+background: #16a34a;
+color: #ffffff;
+transform: translateY(-1px);
+}
+.btn-wa-checkout svg {
+width: 19px;
+height: 19px;
+}
+.cart-footer-sub {
 display: flex;
 justify-content: space-between;
 align-items: center;
-margin-top: 0.75rem;
-padding: 0 0.35rem;
 }
-.cart-pay-hint {
-font-size: 0.69rem;
-color: #8e8e93;
+.cart-secure-hint {
+font-size: 0.7rem;
+color: #71717a;
 }
 .btn-empty-cart {
 background: none;
 border: none;
 color: #f87171;
-font-size: 0.72rem;
+font-size: 0.74rem;
 font-weight: 700;
 cursor: pointer;
 }
@@ -1180,51 +1228,61 @@ Todos
 
 <footer>ELITE PC EC • Hardware • Gaming • Peripherals • Catálogo actualizado en tiempo real</footer>
 
-<!-- Barra flotante carrito / cotización -->
-<div class="cart-bar" id="cartBar">
+<!-- Barra flotante carrito con miniaturas apiladas -->
+<div class="cart-bar" id="cartBar" role="button" tabindex="0" aria-label="Abrir tu armado">
+<div class="cart-bar-left">
+<div class="cart-bar-thumbs" id="cartBarThumbs"></div>
 <div>
-<div class="cart-bar-count" id="cartBarCount">0 productos en tu armado</div>
+<div class="cart-bar-count" id="cartBarCount">0 componentes</div>
 <div class="cart-bar-total" id="cartBarTotal">$0.00</div>
+</div>
 </div>
 <span class="cart-bar-btn">Ver armado →</span>
 </div>
 
-<!-- Modal Carrito estilo Dribbble con envío a WhatsApp -->
-<div class="modal-backdrop" id="cartModal">
+<!-- Modal Carrito Bottom-Sheet -->
+<div class="modal-backdrop sheet-backdrop" id="cartModal">
 <div class="cart-sheet-card">
-<div class="cart-top-white">
+<div class="cart-handle"></div>
+<div class="cart-header">
+<div class="cart-title-group">
 <span class="cart-top-title">Tu Armado</span>
-<div class="cart-top-right">
-<span class="cart-count-circle" id="modalCartBadge">0</span>
+<span class="cart-count-pill" id="modalCartBadge">0 ítems</span>
+</div>
 <button type="button" class="cart-close-btn" id="closeCartModal" aria-label="Cerrar">&times;</button>
 </div>
-</div>
 
-<div class="cart-dark-body">
-<div class="cart-notch-bar"></div>
-<div class="cart-items" id="cartItemsList"></div>
+<div class="cart-body" id="cartItemsList"></div>
 
-<div class="cart-summary-ticket">
-<div class="ticket-row-top">
-<span>Entrega Quito / Ecuador</span>
-<strong>A coordinar</strong>
-</div>
-<div class="ticket-row-bottom">
+<div class="cart-options">
 <div>
-<div class="ticket-total-label">Total Estimado</div>
-<div class="ticket-total-amount" id="modalTotalValue">USD 0.00</div>
+<div class="option-group-label">Entrega</div>
+<div class="pill-selector" id="deliverySelector">
+<button type="button" class="pill-opt active" data-val="Retiro en Quito">Retiro en Quito</button>
+<button type="button" class="pill-opt" data-val="Envío a domicilio / Nacional">Envío asegurado</button>
 </div>
-<div class="ticket-collage" id="ticketCollage"></div>
+</div>
+<div>
+<div class="option-group-label">Método de pago preferido</div>
+<div class="pill-selector" id="paymentSelector">
+<button type="button" class="pill-opt active" data-val="Transferencia">Transferencia</button>
+<button type="button" class="pill-opt" data-val="Deuna">Deuna</button>
+<button type="button" class="pill-opt" data-val="Efectivo">Efectivo</button>
+</div>
 </div>
 </div>
 
-<button type="button" class="btn-wa-pill-cta" id="sendCartWaBtn">
-<span class="btn-wa-pill-text">Pedir por WhatsApp</span>
-<span class="btn-wa-pill-circle" aria-hidden="true">&gt;&gt;&gt;</span>
+<div class="cart-footer">
+<div class="cart-summary-row">
+<span class="cart-total-label">Total estimado</span>
+<span class="cart-total-amount" id="modalTotalValue">$0.00</span>
+</div>
+<button type="button" class="btn-wa-checkout" id="sendCartWaBtn">
+<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.59 5.96L0 24l6.29-1.65a11.86 11.86 0 0 0 5.77 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42ZM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.84 9.84 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.9 9.88Zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z"/></svg>
+<span>Confirmar pedido por WhatsApp</span>
 </button>
-
-<div class="cart-bottom-actions">
-<span class="cart-pay-hint">Transferencia • Deuna • Efectivo</span>
+<div class="cart-footer-sub">
+<span class="cart-secure-hint">Garantía directa ELITE PC EC</span>
 <button type="button" class="btn-empty-cart" id="emptyCartBtn">Vaciar lista</button>
 </div>
 </div>
@@ -1258,6 +1316,7 @@ Todos
 <script>
 const SHEET_URL = "/api/productos";
 const WHATSAPP_NUMBER = "593961323817";
+const CART_STORAGE_KEY = "elitepc_cart_v1";
 
 const CAT_ICONS = {
 gpu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="8" cy="12" r="2.5"/><circle cx="15" cy="12" r="2.5"/></svg>`,
@@ -1335,6 +1394,8 @@ let allProducts = [];
 let selectedCat = "Todos";
 let sharedItemId = new URLSearchParams(window.location.search).get("item");
 let cart = {};
+let selectedDelivery = "Retiro en Quito";
+let selectedPayment = "Transferencia";
 
 function norm(s) {
 return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
@@ -1394,12 +1455,6 @@ minimumFractionDigits: 2,
 maximumFractionDigits: 2
 })}`;
 }
-function formatUsdAmount(val) {
-return `USD ${Number(val).toLocaleString("en-US", {
-minimumFractionDigits: 2,
-maximumFractionDigits: 2
-})}`;
-}
 function showToast(text) {
 const toast = document.getElementById("toast");
 toast.textContent = text;
@@ -1420,6 +1475,29 @@ showToast("Enlace directo copiado");
 showToast("No se pudo copiar el enlace");
 }
 document.body.removeChild(textarea);
+}
+
+function saveCart() {
+try {
+const compact = {};
+Object.entries(cart).forEach(([id, entry]) => { compact[id] = entry.qty; });
+localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(compact));
+} catch (e) {}
+}
+
+function syncCartWithCatalog() {
+try {
+const saved = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "{}");
+cart = {};
+Object.entries(saved).forEach(([id, qty]) => {
+const prod = allProducts.find(p => p.id === id);
+const isSold = !prod || prod.estado.toLowerCase().includes("agotado") || prod.stock <= 0;
+if (prod && !isSold) {
+cart[id] = { product: prod, qty: Math.min(qty, Math.max(1, prod.stock)) };
+}
+});
+updateCartUI(false);
+} catch (e) {}
 }
 
 function buildFilters(products) {
@@ -1462,7 +1540,8 @@ return;
 cart[product.id] = { product, qty: 1 };
 showToast("Agregado a tu armado");
 }
-updateCartUI();
+saveCart();
+updateCartUI(true);
 renderProducts();
 }
 
@@ -1478,21 +1557,47 @@ entry.qty = nextQty;
 } else {
 showToast(`Solo hay ${maxStock} en stock`);
 }
-updateCartUI();
+saveCart();
+updateCartUI(false);
 renderCartModal();
 renderProducts();
 }
 
-function updateCartUI() {
+function removeFromCart(key) {
+delete cart[key];
+saveCart();
+updateCartUI(false);
+renderCartModal();
+renderProducts();
+}
+
+function updateCartUI(animate = false) {
 const entries = Object.values(cart);
 const totalItems = entries.reduce((acc, e) => acc + e.qty, 0);
 const totalMoney = entries.reduce((acc, e) => acc + (e.qty * e.product.precio), 0);
 const bar = document.getElementById("cartBar");
-document.getElementById("modalCartBadge").textContent = String(totalItems);
+const thumbs = document.getElementById("cartBarThumbs");
+
+document.getElementById("modalCartBadge").textContent = `${totalItems} ${totalItems === 1 ? "ítem" : "ítems"}`;
+
 if (totalItems > 0) {
 bar.classList.add("visible");
-document.getElementById("cartBarCount").textContent = `${totalItems} ${totalItems === 1 ? "componente" : "componentes"} en tu armado`;
+document.getElementById("cartBarCount").textContent = `${totalItems} ${totalItems === 1 ? "componente" : "componentes"}`;
 document.getElementById("cartBarTotal").textContent = formatPrice(totalMoney);
+
+thumbs.replaceChildren();
+entries.slice(0, 3).forEach(({ product }) => {
+const t = document.createElement("div");
+t.className = "cart-bar-thumb";
+t.appendChild(createThumbNode(product));
+thumbs.appendChild(t);
+});
+
+if (animate) {
+bar.classList.remove("bump");
+void bar.offsetWidth;
+bar.classList.add("bump");
+}
 } else {
 bar.classList.remove("visible");
 document.getElementById("cartModal").classList.remove("open");
@@ -1525,42 +1630,54 @@ return wrapper;
 
 function renderCartModal() {
 const list = document.getElementById("cartItemsList");
-const collage = document.getElementById("ticketCollage");
 list.replaceChildren();
-collage.replaceChildren();
 
 const entries = Object.values(cart);
 let totalMoney = 0;
-let totalItems = 0;
 
-entries.forEach(({ product, qty }, idx) => {
+entries.forEach(({ product, qty }) => {
 const subtotal = qty * product.precio;
 totalMoney += subtotal;
-totalItems += qty;
 
 const row = document.createElement("div");
 row.className = "cart-item";
 
-const avatar = document.createElement("div");
-avatar.className = "cart-item-avatar";
-avatar.appendChild(createThumbNode(product));
+const thumb = document.createElement("div");
+thumb.className = "cart-item-thumb";
+thumb.appendChild(createThumbNode(product));
 
 const info = document.createElement("div");
 info.className = "cart-item-info";
+
+const top = document.createElement("div");
+top.className = "cart-item-top";
 
 const name = document.createElement("div");
 name.className = "cart-item-name";
 name.textContent = product.producto;
 
-const subRow = document.createElement("div");
-subRow.className = "cart-item-sub";
+const removeBtn = document.createElement("button");
+removeBtn.type = "button";
+removeBtn.className = "btn-remove-item";
+removeBtn.title = "Quitar";
+removeBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`;
+removeBtn.addEventListener("click", () => removeFromCart(product.id));
 
-const brand = document.createElement("span");
-brand.className = "cart-item-brand";
-brand.textContent = product.marca;
+top.append(name, removeBtn);
 
-const controls = document.createElement("div");
-controls.className = "qty-mini";
+const meta = document.createElement("div");
+meta.className = "cart-item-meta";
+meta.textContent = `${product.marca} · ${formatPrice(product.precio)} c/u`;
+
+const bottom = document.createElement("div");
+bottom.className = "cart-item-bottom";
+
+const price = document.createElement("span");
+price.className = "cart-item-price";
+price.textContent = formatPrice(subtotal);
+
+const stepper = document.createElement("div");
+stepper.className = "qty-stepper";
 
 const btnMinus = document.createElement("button");
 btnMinus.type = "button";
@@ -1570,7 +1687,7 @@ btnMinus.addEventListener("click", () => changeCartQty(product.id, -1));
 
 const val = document.createElement("span");
 val.className = "qty-val";
-val.textContent = `${qty}x`;
+val.textContent = String(qty);
 
 const btnPlus = document.createElement("button");
 btnPlus.type = "button";
@@ -1578,28 +1695,15 @@ btnPlus.className = "qty-btn";
 btnPlus.textContent = "+";
 btnPlus.addEventListener("click", () => changeCartQty(product.id, 1));
 
-controls.append(btnMinus, val, btnPlus);
-subRow.append(brand, controls);
-info.append(name, subRow);
+stepper.append(btnMinus, val, btnPlus);
+bottom.append(price, stepper);
+info.append(top, meta, bottom);
 
-const pricePill = document.createElement("div");
-pricePill.className = "cart-price-pill";
-pricePill.textContent = formatPrice(subtotal);
-
-row.append(avatar, info, pricePill);
+row.append(thumb, info);
 list.appendChild(row);
-
-// Miniaturas apiladas en el resumen amarillo (máximo 3)
-if (idx < 3) {
-const thumb = document.createElement("div");
-thumb.className = "ticket-thumb";
-thumb.appendChild(createThumbNode(product));
-collage.appendChild(thumb);
-}
 });
 
-document.getElementById("modalCartBadge").textContent = String(totalItems);
-document.getElementById("modalTotalValue").textContent = formatUsdAmount(totalMoney);
+document.getElementById("modalTotalValue").textContent = formatPrice(totalMoney);
 }
 
 function openLightbox(item) {
@@ -1870,6 +1974,7 @@ norm(p.producto) !== "producto" &&
 if (!allProducts.length) throw new Error("hoja vacía");
 st.style.display = "none";
 buildFilters(allProducts);
+syncCartWithCatalog();
 renderProducts();
 } catch (e) {
 console.warn("No se pudo leer la hoja", e);
@@ -1896,11 +2001,29 @@ document.getElementById("cartModal").classList.add("open");
 document.getElementById("closeCartModal").addEventListener("click", () => {
 document.getElementById("cartModal").classList.remove("open");
 });
+
+document.querySelectorAll("#deliverySelector .pill-opt").forEach(btn => {
+btn.addEventListener("click", () => {
+document.querySelectorAll("#deliverySelector .pill-opt").forEach(b => b.classList.remove("active"));
+btn.classList.add("active");
+selectedDelivery = btn.dataset.val;
+});
+});
+document.querySelectorAll("#paymentSelector .pill-opt").forEach(btn => {
+btn.addEventListener("click", () => {
+document.querySelectorAll("#paymentSelector .pill-opt").forEach(b => b.classList.remove("active"));
+btn.classList.add("active");
+selectedPayment = btn.dataset.val;
+});
+});
+
 document.getElementById("emptyCartBtn").addEventListener("click", () => {
 cart = {};
-updateCartUI();
+saveCart();
+updateCartUI(false);
 renderProducts();
 });
+
 document.getElementById("sendCartWaBtn").addEventListener("click", () => {
 const entries = Object.values(cart);
 if (entries.length === 0) return;
@@ -1908,9 +2031,14 @@ let total = 0;
 const lines = entries.map(({ product, qty }) => {
 const sub = qty * product.precio;
 total += sub;
-return `• ${qty}x ${product.producto} (#${product.id}) - ${formatPrice(sub)}`;
+return `• ${qty}x ${product.producto} (#${product.id}) — ${formatPrice(sub)}`;
 });
-const fullText = `Hola ELITE PC EC, quisiera cotizar / pedir estos productos:\n\n${lines.join("\n")}\n\n*Total estimado: ${formatPrice(total)}*`;
+const fullText =
+`Hola *ELITE PC EC*, quiero confirmar este armado:\n\n` +
+`${lines.join("\n")}\n\n` +
+`📦 *Entrega:* ${selectedDelivery}\n` +
+`💳 *Pago:* ${selectedPayment}\n` +
+`💰 *Total estimado:* ${formatPrice(total)}`;
 const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(fullText)}`;
 window.open(waUrl, "_blank", "noopener,noreferrer");
 });
