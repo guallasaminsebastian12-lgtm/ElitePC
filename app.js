@@ -1,0 +1,790 @@
+/* =========================================================
+   CONFIGURACIÓN Y CONSTANTES
+   ========================================================= */
+const SHEET_URL = "/api/productos";
+const WHATSAPP_NUMBER = "593961323817";
+const CART_STORAGE_KEY = "elitepc_cart_v1";
+
+const CAT_ICONS = {
+  gpu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="8" cy="12" r="2.5"/><circle cx="15" cy="12" r="2.5"/></svg>`,
+  cpu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M15 9h4M18 9h4M18 15h4"/></svg>`,
+  pc: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="8" r="2"/><circle cx="12" cy="15" r="2.5"/></svg>`,
+  monitor: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>`,
+  ram: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M6 11v2M10 11v2M14 11v2M18 11v2"/></svg>`,
+  ssd: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v8"/></svg>`,
+  psu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="10" cy="12" r="3.5"/></svg>`,
+  mouse: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg>`
+};
+
+const PRODUCT_SVGS = {
+  gpu: `<svg class="product-art" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="14" y="54" width="172" height="86" rx="10" fill="#18181b" stroke="#09090b" stroke-width="3"/>
+<path d="M14 68H6V134H14" stroke="#52525b" stroke-width="4" stroke-linecap="round"/>
+<rect x="38" y="140" width="76" height="9" rx="2" fill="#eab308"/>
+<circle cx="52" cy="97" r="22" fill="#09090b" stroke="#3f3f46" stroke-width="2"/>
+<circle cx="52" cy="97" r="7" fill="#0077E6"/>
+<circle cx="102" cy="97" r="22" fill="#09090b" stroke="#3f3f46" stroke-width="2"/>
+<circle cx="102" cy="97" r="7" fill="#0077E6"/>
+<circle cx="152" cy="97" r="22" fill="#09090b" stroke="#3f3f46" stroke-width="2"/>
+<circle cx="152" cy="97" r="7" fill="#0077E6"/>
+<line x1="26" y1="62" x2="174" y2="62" stroke="#0077E6" stroke-width="3" stroke-dasharray="16 6"/>
+</svg>`,
+  pc: `<svg class="product-art" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="44" y="16" width="112" height="166" rx="10" fill="#ffffff" stroke="#18181b" stroke-width="3"/>
+<rect x="54" y="26" width="92" height="136" rx="6" fill="#0f172a"/>
+<circle cx="100" cy="64" r="22" stroke="#0077E6" stroke-width="3.5" fill="rgba(0,119,230,0.18)"/>
+<circle cx="100" cy="64" r="8" fill="#38bdf8"/>
+<rect x="64" y="102" width="72" height="14" rx="3" fill="#1e293b" stroke="#0077E6" stroke-width="2"/>
+<circle cx="76" cy="140" r="11" stroke="#38bdf8" stroke-width="2.2"/>
+<circle cx="102" cy="140" r="11" stroke="#0077E6" stroke-width="2.2"/>
+<circle cx="128" cy="140" r="11" stroke="#38bdf8" stroke-width="2.2"/>
+</svg>`,
+  cpu: `<svg class="product-art" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="40" y="40" width="120" height="120" rx="12" fill="#0077E6" stroke="#005bb5" stroke-width="3"/>
+<path d="M56 54H82V64H118V54H144V82H134V118H144V146H118V136H82V146H56V118H66V82H56V54Z" fill="#e4e4e7" stroke="#a1a1aa" stroke-width="2.5"/>
+<rect x="76" y="76" width="48" height="48" rx="6" fill="#09090b"/>
+<text x="100" y="98" text-anchor="middle" fill="#38bdf8" font-family="Orbitron, sans-serif" font-size="11" font-weight="900">CPU</text>
+<text x="100" y="112" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="700">ELITE PC</text>
+</svg>`,
+  monitor: `<svg class="product-art" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="16" y="32" width="168" height="104" rx="8" fill="#18181b" stroke="#09090b" stroke-width="3"/>
+<rect x="24" y="40" width="152" height="86" rx="4" fill="#09090b"/>
+<path d="M32 114L72 72L104 96L144 54L168 82" stroke="#0077E6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M88 136L80 166H120L112 136" fill="#27272a" stroke="#09090b" stroke-width="2.5"/>
+<path d="M56 166H144" stroke="#09090b" stroke-width="5" stroke-linecap="round"/>
+</svg>`,
+  ram: `<svg class="product-art" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="22" y="54" width="156" height="36" rx="5" fill="#18181b" stroke="#09090b" stroke-width="2.5"/>
+<rect x="26" y="48" width="148" height="8" rx="3" fill="#0077E6"/>
+<rect x="22" y="112" width="156" height="36" rx="5" fill="#18181b" stroke="#09090b" stroke-width="2.5"/>
+<rect x="26" y="106" width="148" height="8" rx="3" fill="#38bdf8"/>
+</svg>`,
+  ssd: `<svg class="product-art" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="20" y="76" width="160" height="48" rx="4" fill="#18181b" stroke="#09090b" stroke-width="2.5"/>
+<rect x="20" y="84" width="10" height="32" fill="#eab308"/>
+<rect x="42" y="84" width="68" height="32" rx="2" fill="#27272a" stroke="#0077E6" stroke-width="1.5"/>
+</svg>`,
+  psu: `<svg class="product-art" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="28" y="48" width="144" height="104" rx="8" fill="#18181b" stroke="#09090b" stroke-width="3"/>
+<circle cx="80" cy="100" r="36" fill="#09090b" stroke="#3f3f46" stroke-width="2.5"/>
+<circle cx="80" cy="100" r="10" fill="#0077E6"/>
+</svg>`,
+  mouse: `<svg class="product-art" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="64" y="26" width="72" height="148" rx="36" fill="#ffffff" stroke="#18181b" stroke-width="3.5"/>
+<line x1="100" y1="26" x2="100" y2="86" stroke="#cbd5e1" stroke-width="2.5"/>
+<path d="M64 86H136" stroke="#cbd5e1" stroke-width="2.5"/>
+<rect x="94" y="46" width="12" height="26" rx="6" fill="#18181b"/>
+</svg>`
+};
+
+/* =========================================================
+   ESTADO GLOBAL
+   ========================================================= */
+let allProducts = [];
+let selectedCat = "Todos";
+let sharedItemId = new URLSearchParams(window.location.search).get("item");
+let cart = {};
+let selectedDelivery = "Retiro en Quito";
+let selectedPayment = "Transferencia";
+
+/* =========================================================
+   UTILIDADES Y PARSEO DE CSV
+   ========================================================= */
+function norm(s) {
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+}
+
+function num(s) {
+  s = String(s || "").replace(/[^0-9.,]/g, "");
+  const c = s.lastIndexOf(","), p = s.lastIndexOf(".");
+  if (c > -1 && p > -1) s = c > p ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
+  else if (c > -1) s = /,\d{1,2}$/.test(s) ? s.replace(",", ".") : s.replace(/,/g, "");
+  return parseFloat(s);
+}
+
+function parseCSV(t) {
+  const filas = [];
+  let f = [], c = "", q = false;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (q) {
+      if (ch === '"') {
+        if (t[i + 1] === '"') { c += '"'; i++; }
+        else q = false;
+      } else c += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ',') { f.push(c); c = ""; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && t[i + 1] === '\n') i++;
+      f.push(c); c = ""; filas.push(f); f = [];
+    } else c += ch;
+  }
+  if (c !== "" || f.length) { f.push(c); filas.push(f); }
+  return filas;
+}
+
+function getSafePhotoUrl(url) {
+  const clean = String(url || "").trim();
+  if (!clean.startsWith("https://res.cloudinary.com/")) return "";
+  if (!clean.includes("/upload/") || /\/upload\/[^/]*(c_pad|e_trim)/.test(clean)) return clean;
+  return clean.replace("/upload/", "/upload/f_auto,q_auto/c_pad,w_800,h_800,b_auto/");
+}
+
+function svgPorTipo(tipo, nombre) {
+  const t = norm(tipo + " " + nombre);
+  if (/armada|\bpc\b gamer|pc gamer/.test(norm(tipo))) return "pc";
+  if (/gpu|grafica|video|rtx|radeon/.test(t)) return "gpu";
+  if (/procesador|cpu|ryzen|core|intel|amd/.test(t)) return "cpu";
+  if (/monitor|pantalla/.test(t)) return "monitor";
+  if (/\bram\b|memoria/.test(t)) return "ram";
+  if (/ssd|nvme|disco|almacen/.test(t)) return "ssd";
+  if (/fuente|psu/.test(t)) return "psu";
+  if (/mouse|teclado|audifono|periferico/.test(t)) return "mouse";
+  return "gpu";
+}
+
+function estadoPublico(estado, stock) {
+  const e = norm(estado);
+  if (e.includes("agotado") || e.includes("no disponible") || stock <= 0) return "Agotado";
+  return "Disponible";
+}
+
+function formatPrice(val) {
+  return `$${Number(val).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  })}`;
+}
+
+function showToast(text) {
+  const toast = document.getElementById("toast");
+  toast.textContent = text;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 2200);
+}
+
+function copyTextToClipboard(text) {
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    document.execCommand("copy");
+    showToast("Enlace directo copiado");
+  } catch (err) {
+    showToast("No se pudo copiar el enlace");
+  }
+  document.body.removeChild(textarea);
+}
+
+/* =========================================================
+   GESTIÓN DEL CARRITO
+   ========================================================= */
+function saveCart() {
+  try {
+    const compact = {};
+    Object.entries(cart).forEach(([id, entry]) => { compact[id] = entry.qty; });
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(compact));
+  } catch (e) {}
+}
+
+function syncCartWithCatalog() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "{}");
+    cart = {};
+    Object.entries(saved).forEach(([id, qty]) => {
+      const prod = allProducts.find(p => p.id === id);
+      const isSold = !prod || prod.estado.toLowerCase().includes("agotado") || prod.stock <= 0;
+      if (prod && !isSold) {
+        cart[id] = { product: prod, qty: Math.min(qty, Math.max(1, prod.stock)) };
+      }
+    });
+    updateCartUI(false);
+  } catch (e) {}
+}
+
+function addToCart(product) {
+  const maxStock = Math.max(1, parseInt(product.stock, 10) || 1);
+  const existing = cart[product.id];
+  if (existing) {
+    if (existing.qty < maxStock) {
+      existing.qty += 1;
+      showToast(`Sumado: ${product.producto}`);
+    } else {
+      showToast(`Stock máximo alcanzado (${maxStock})`);
+      return;
+    }
+  } else {
+    cart[product.id] = { product, qty: 1 };
+    showToast("Agregado a tu armado");
+  }
+  saveCart();
+  updateCartUI(true);
+  renderProducts();
+}
+
+function changeCartQty(key, delta) {
+  const entry = cart[key];
+  if (!entry) return;
+  const maxStock = Math.max(1, parseInt(entry.product.stock, 10) || 1);
+  const nextQty = entry.qty + delta;
+  if (nextQty <= 0) {
+    delete cart[key];
+  } else if (nextQty <= maxStock) {
+    entry.qty = nextQty;
+  } else {
+    showToast(`Solo hay ${maxStock} en stock`);
+  }
+  saveCart();
+  updateCartUI(false);
+  renderCartModal();
+  renderProducts();
+}
+
+function removeFromCart(key) {
+  delete cart[key];
+  saveCart();
+  updateCartUI(false);
+  renderCartModal();
+  renderProducts();
+}
+
+function updateCartUI(animate = false) {
+  const entries = Object.values(cart);
+  const totalItems = entries.reduce((acc, e) => acc + e.qty, 0);
+  const totalMoney = entries.reduce((acc, e) => acc + (e.qty * e.product.precio), 0);
+  const bar = document.getElementById("cartBar");
+  const thumbs = document.getElementById("cartBarThumbs");
+
+  document.getElementById("modalCartBadge").textContent = `${totalItems} ${totalItems === 1 ? "ítem" : "ítems"}`;
+
+  if (totalItems > 0) {
+    bar.classList.add("visible");
+    document.getElementById("cartBarCount").textContent = `${totalItems} ${totalItems === 1 ? "componente" : "componentes"}`;
+    document.getElementById("cartBarTotal").textContent = formatPrice(totalMoney);
+
+    thumbs.replaceChildren();
+    entries.slice(0, 3).forEach(({ product }) => {
+      const t = document.createElement("div");
+      t.className = "cart-bar-thumb";
+      t.appendChild(createThumbNode(product));
+      thumbs.appendChild(t);
+    });
+
+    if (animate) {
+      bar.classList.remove("bump");
+      void bar.offsetWidth;
+      bar.classList.add("bump");
+    }
+  } else {
+    bar.classList.remove("visible");
+    document.getElementById("cartModal").classList.remove("open");
+  }
+}
+
+function createThumbNode(product) {
+  if (product.foto) {
+    const img = document.createElement("img");
+    img.src = product.foto;
+    img.alt = product.producto;
+    img.onerror = () => {
+      img.replaceWith(createSvgFallback(product.svgKey));
+    };
+    return img;
+  }
+  return createSvgFallback(product.svgKey);
+}
+
+function createSvgFallback(svgKey) {
+  const wrapper = document.createElement("div");
+  wrapper.style.width = "100%";
+  wrapper.style.height = "100%";
+  wrapper.style.display = "flex";
+  wrapper.style.alignItems = "center";
+  wrapper.style.justifyContent = "center";
+  wrapper.innerHTML = PRODUCT_SVGS[svgKey] || PRODUCT_SVGS.gpu;
+  return wrapper;
+}
+
+function renderCartModal() {
+  const list = document.getElementById("cartItemsList");
+  list.replaceChildren();
+
+  const entries = Object.values(cart);
+  let totalMoney = 0;
+
+  entries.forEach(({ product, qty }) => {
+    const subtotal = qty * product.precio;
+    totalMoney += subtotal;
+
+    const row = document.createElement("div");
+    row.className = "cart-item";
+
+    const thumb = document.createElement("div");
+    thumb.className = "cart-item-thumb";
+    thumb.appendChild(createThumbNode(product));
+
+    const info = document.createElement("div");
+    info.className = "cart-item-info";
+
+    const top = document.createElement("div");
+    top.className = "cart-item-top";
+
+    const name = document.createElement("div");
+    name.className = "cart-item-name";
+    name.textContent = product.producto;
+
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "btn-remove-item";
+    removeBtn.title = "Quitar";
+    removeBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`;
+    removeBtn.addEventListener("click", () => removeFromCart(product.id));
+
+    top.append(name, removeBtn);
+
+    const meta = document.createElement("div");
+    meta.className = "cart-item-meta";
+    meta.textContent = `${product.marca} · ${formatPrice(product.precio)} c/u`;
+
+    const bottom = document.createElement("div");
+    bottom.className = "cart-item-bottom";
+
+    const price = document.createElement("span");
+    price.className = "cart-item-price";
+    price.textContent = formatPrice(subtotal);
+
+    const stepper = document.createElement("div");
+    stepper.className = "qty-stepper";
+
+    const btnMinus = document.createElement("button");
+    btnMinus.type = "button";
+    btnMinus.className = "qty-btn";
+    btnMinus.textContent = "−";
+    btnMinus.addEventListener("click", () => changeCartQty(product.id, -1));
+
+    const val = document.createElement("span");
+    val.className = "qty-val";
+    val.textContent = String(qty);
+
+    const btnPlus = document.createElement("button");
+    btnPlus.type = "button";
+    btnPlus.className = "qty-btn";
+    btnPlus.textContent = "+";
+    btnPlus.addEventListener("click", () => changeCartQty(product.id, 1));
+
+    stepper.append(btnMinus, val, btnPlus);
+    bottom.append(price, stepper);
+    info.append(top, meta, bottom);
+
+    row.append(thumb, info);
+    list.appendChild(row);
+  });
+
+  document.getElementById("modalTotalValue").textContent = formatPrice(totalMoney);
+}
+
+/* =========================================================
+   FILTROS, LIGHTBOX Y RENDERIZADO DEL CATÁLOGO
+   ========================================================= */
+function buildFilters(products) {
+  const container = document.getElementById("filterContainer");
+  container.querySelectorAll(".filter-btn:not([data-cat='Todos'])").forEach(el => el.remove());
+  const cats = [...new Set(products.map(p => p.categoria.trim()).filter(Boolean))];
+  cats.forEach(cat => {
+    const btn = document.createElement("button");
+    btn.className = "filter-btn";
+    const iconKey = svgPorTipo(cat, "");
+    btn.innerHTML = CAT_ICONS[iconKey] || CAT_ICONS.gpu;
+    const label = document.createElement("span");
+    label.textContent = cat;
+    btn.appendChild(label);
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedCat = cat;
+      renderProducts();
+    });
+    container.appendChild(btn);
+  });
+  container.querySelector('[data-cat="Todos"]').addEventListener("click", (e) => {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    e.currentTarget.classList.add("active");
+    selectedCat = "Todos";
+    renderProducts();
+  });
+}
+
+function openLightbox(item) {
+  const isSold = item.estado.toLowerCase().includes("agotado") || item.stock <= 0;
+  const visual = document.getElementById("lightboxVisual");
+  visual.replaceChildren();
+  if (item.foto) {
+    const img = document.createElement("img");
+    img.src = item.foto;
+    img.alt = item.producto;
+    img.onerror = () => {
+      visual.innerHTML = PRODUCT_SVGS[item.svgKey] || PRODUCT_SVGS.gpu;
+    };
+    visual.appendChild(img);
+  } else {
+    visual.innerHTML = PRODUCT_SVGS[item.svgKey] || PRODUCT_SVGS.gpu;
+  }
+  document.getElementById("lightboxCat").textContent = item.categoria;
+  document.getElementById("lightboxBrand").textContent = item.marca;
+  document.getElementById("lightboxCode").textContent = `#${item.id}`;
+  document.getElementById("lightboxTitle").textContent = item.producto;
+  document.getElementById("lightboxSpecs").textContent = item.especificaciones || "Componente original con garantía ELITE PC EC.";
+  document.getElementById("lightboxStock").textContent = isSold ? "Estado: Agotado" : `Stock disponible: ${item.stock} unid.`;
+  document.getElementById("lightboxPrice").textContent = formatPrice(item.precio);
+
+  const actions = document.getElementById("lightboxActions");
+  actions.replaceChildren();
+  if (isSold) {
+    const soldSpan = document.createElement("span");
+    soldSpan.className = "btn-disabled";
+    soldSpan.textContent = "Producto agotado";
+    actions.appendChild(soldSpan);
+  } else {
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "lb-btn-primary";
+    addBtn.textContent = `+ Agregar · ${formatPrice(item.precio)}`;
+    addBtn.addEventListener("click", () => {
+      addToCart(item);
+      document.getElementById("lightboxModal").classList.remove("open");
+    });
+
+    const singleMsg = encodeURIComponent(
+      `Hola ELITE PC EC, me interesa este producto:\n• Producto: ${item.producto} (#${item.id})\n• Categoría: ${item.categoria}\n• Precio: ${formatPrice(item.precio)}`
+    );
+    const waBtn = document.createElement("a");
+    waBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${singleMsg}`;
+    waBtn.target = "_blank";
+    waBtn.rel = "noopener noreferrer";
+    waBtn.className = "lb-btn-wa";
+    waBtn.textContent = "WhatsApp";
+    actions.append(addBtn, waBtn);
+  }
+
+  document.getElementById("lightboxModal").classList.add("open");
+}
+
+function copyShareLink(key) {
+  const url = new URL(window.location.href);
+  url.searchParams.set("item", key);
+  copyTextToClipboard(url.toString());
+}
+
+function renderProducts() {
+  const grid = document.getElementById("productGrid");
+  const statusMsg = document.getElementById("statusMsg");
+  const query = document.getElementById("searchInput").value.toLowerCase().trim();
+  const hideSold = document.getElementById("hideSoldCheckbox").checked;
+  const sortOrder = document.getElementById("sortSelect").value;
+  const sharedBanner = document.getElementById("sharedBanner");
+  sharedBanner.style.display = sharedItemId ? "block" : "none";
+
+  let filtered = allProducts.filter(item => {
+    if (sharedItemId) {
+      return item.id.toLowerCase() === sharedItemId.toLowerCase();
+    }
+    const isSold = item.estado.toLowerCase().includes("agotado") || item.stock <= 0;
+    if (hideSold && isSold) return false;
+    if (selectedCat !== "Todos" && item.categoria !== selectedCat) return false;
+    if (query) {
+      const haystack = `${item.producto} ${item.marca} ${item.categoria} ${item.especificaciones} ${item.id}`.toLowerCase();
+      return haystack.includes(query);
+    }
+    return true;
+  });
+
+  if (sortOrder === "asc") {
+    filtered = [...filtered].sort((a, b) => a.precio - b.precio);
+  } else if (sortOrder === "desc") {
+    filtered = [...filtered].sort((a, b) => b.precio - a.precio);
+  }
+
+  grid.replaceChildren();
+  if (filtered.length === 0) {
+    statusMsg.style.display = "block";
+    statusMsg.textContent = "No se encontraron componentes con ese filtro.";
+    return;
+  }
+  statusMsg.style.display = "none";
+
+  filtered.forEach(item => {
+    const isSold = item.estado.toLowerCase().includes("agotado") || item.stock <= 0;
+    const priceFormatted = formatPrice(item.precio);
+    const inCartQty = cart[item.id] ? cart[item.id].qty : 0;
+
+    const card = document.createElement("article");
+    card.className = `card ${isSold ? "sold-card" : ""} ${sharedItemId ? "highlighted" : ""}`;
+
+    const imgWrap = document.createElement("div");
+    imgWrap.className = "img-wrap";
+    imgWrap.title = "Haz clic para ver detalles";
+    imgWrap.addEventListener("click", (e) => {
+      if (e.target.closest(".btn-share")) return;
+      openLightbox(item);
+    });
+
+    const badgeCat = document.createElement("span");
+    badgeCat.className = "badge-cat";
+    badgeCat.textContent = item.categoria;
+    imgWrap.appendChild(badgeCat);
+
+    if (isSold) {
+      const badgeSold = document.createElement("span");
+      badgeSold.className = "badge-estado";
+      badgeSold.textContent = "Agotado";
+      imgWrap.appendChild(badgeSold);
+    }
+
+    const shareBtn = document.createElement("button");
+    shareBtn.type = "button";
+    shareBtn.className = "btn-share";
+    shareBtn.title = "Copiar enlace directo";
+    shareBtn.setAttribute("aria-label", "Copiar enlace directo");
+    shareBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
+    shareBtn.addEventListener("click", () => copyShareLink(item.id));
+    imgWrap.appendChild(shareBtn);
+
+    const artContainer = document.createElement("div");
+    artContainer.style.width = "100%";
+    artContainer.style.height = "100%";
+    artContainer.style.display = "flex";
+    artContainer.style.alignItems = "center";
+    artContainer.style.justifyContent = "center";
+
+    if (item.foto) {
+      const img = document.createElement("img");
+      img.className = "product-photo";
+      img.src = item.foto;
+      img.alt = item.producto;
+      img.loading = "lazy";
+      img.onerror = () => {
+        artContainer.innerHTML = PRODUCT_SVGS[item.svgKey] || PRODUCT_SVGS.gpu;
+      };
+      artContainer.appendChild(img);
+    } else {
+      artContainer.innerHTML = PRODUCT_SVGS[item.svgKey] || PRODUCT_SVGS.gpu;
+    }
+    imgWrap.appendChild(artContainer);
+
+    const body = document.createElement("div");
+    body.className = "card-body";
+
+    const metaTop = document.createElement("div");
+    metaTop.className = "meta-top";
+    const marca = document.createElement("span");
+    marca.className = "marca";
+    marca.textContent = item.marca;
+    const stockPill = document.createElement("span");
+    stockPill.className = "stock-pill";
+    stockPill.textContent = isSold ? "Sin stock" : `Stock: ${item.stock}`;
+    metaTop.append(marca, stockPill);
+
+    const title = document.createElement("h2");
+    title.className = "titulo";
+    title.textContent = item.producto;
+
+    const specs = document.createElement("div");
+    specs.className = "specs";
+    specs.textContent = item.especificaciones;
+
+    const footer = document.createElement("div");
+    footer.className = "card-footer";
+
+    const priceRow = document.createElement("div");
+    priceRow.className = "price-row";
+    const price = document.createElement("span");
+    price.className = "precio";
+    price.textContent = priceFormatted;
+    priceRow.appendChild(price);
+
+    if (inCartQty > 0) {
+      const tag = document.createElement("span");
+      tag.className = "in-cart-tag";
+      tag.textContent = `En lista: ${inCartQty}`;
+      priceRow.appendChild(tag);
+    }
+    footer.appendChild(priceRow);
+
+    if (isSold) {
+      const btnDisabled = document.createElement("span");
+      btnDisabled.className = "btn-disabled";
+      btnDisabled.textContent = "Agotado";
+      footer.appendChild(btnDisabled);
+    } else {
+      const actionRow = document.createElement("div");
+      actionRow.className = "action-row";
+
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = `btn-add ${inCartQty > 0 ? "added" : ""}`;
+      addBtn.textContent = inCartQty > 0 ? "+ Sumar" : "+ Agregar";
+      addBtn.addEventListener("click", () => addToCart(item));
+
+      const singleMsg = encodeURIComponent(
+        `Hola ELITE PC EC, me interesa este producto:\n• Producto: ${item.producto} (#${item.id})\n• Categoría: ${item.categoria}\n• Precio: ${priceFormatted}`
+      );
+      const waLink = document.createElement("a");
+      waLink.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${singleMsg}`;
+      waLink.target = "_blank";
+      waLink.rel = "noopener noreferrer";
+      waLink.className = "btn-wa-direct";
+      waLink.textContent = "WA";
+
+      actionRow.append(addBtn, waLink);
+      footer.appendChild(actionRow);
+    }
+
+    body.append(metaTop, title, specs, footer);
+    card.append(imgWrap, body);
+    grid.appendChild(card);
+  });
+}
+
+/* =========================================================
+   CARGA DEL CATÁLOGO DESDE /api/productos
+   ========================================================= */
+async function cargarCatalogo() {
+  const st = document.getElementById("statusMsg");
+  st.style.display = "block";
+  st.textContent = "Cargando catálogo de ELITE PC EC...";
+  try {
+    const res = await fetch(SHEET_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error(res.status);
+    const filas = parseCSV(await res.text()).filter(r => r.some(x => x.trim()));
+    const cab = filas.shift().map(norm);
+    const col = n => cab.indexOf(n);
+    allProducts = filas.map(r => {
+      const g = n => col(n) < 0 ? "" : (r[col(n)] || "").trim();
+      const stock = parseInt(g("stock"), 10) || 0;
+      return {
+        id: g("id"),
+        producto: g("producto"),
+        categoria: g("tipo") || "Otros",
+        marca: g("marca") || g("tipo"),
+        especificaciones: g("especificaciones"),
+        precio: num(g("precio")),
+        stock,
+        estado: estadoPublico(g("estado"), stock),
+        oculto: norm(g("estado")).includes("oculto"),
+        foto: getSafePhotoUrl(g("foto")),
+        svgKey: svgPorTipo(g("tipo"), g("producto"))
+      };
+    }).filter(p =>
+      p.id &&
+      norm(p.id) !== "id" &&
+      p.producto &&
+      norm(p.producto) !== "producto" &&
+      !isNaN(p.precio) &&
+      !p.oculto
+    );
+    if (!allProducts.length) throw new Error("hoja vacía");
+    st.style.display = "none";
+    buildFilters(allProducts);
+    syncCartWithCatalog();
+    renderProducts();
+  } catch (e) {
+    console.warn("No se pudo leer la hoja", e);
+    st.textContent = "No pudimos cargar el catálogo. Escríbenos por WhatsApp y te ayudamos.";
+  }
+}
+
+/* =========================================================
+   EVENTOS DE INTERFAZ Y ENVÍO DE PEDIDO POR WHATSAPP
+   ========================================================= */
+document.getElementById("searchInput").addEventListener("input", renderProducts);
+document.getElementById("sortSelect").addEventListener("change", renderProducts);
+document.getElementById("hideSoldCheckbox").addEventListener("change", renderProducts);
+
+document.getElementById("clearSharedBtn").addEventListener("click", () => {
+  sharedItemId = null;
+  const url = new URL(window.location.href);
+  url.searchParams.delete("item");
+  window.history.replaceState({}, "", url.toString());
+  renderProducts();
+});
+
+document.getElementById("cartBar").addEventListener("click", () => {
+  renderCartModal();
+  document.getElementById("cartModal").classList.add("open");
+});
+document.getElementById("closeCartModal").addEventListener("click", () => {
+  document.getElementById("cartModal").classList.remove("open");
+});
+
+document.querySelectorAll("#deliverySelector .pill-opt").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#deliverySelector .pill-opt").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedDelivery = btn.dataset.val;
+  });
+});
+
+document.querySelectorAll("#paymentSelector .pill-opt").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#paymentSelector .pill-opt").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedPayment = btn.dataset.val;
+  });
+});
+
+document.getElementById("emptyCartBtn").addEventListener("click", () => {
+  cart = {};
+  saveCart();
+  updateCartUI(false);
+  renderProducts();
+});
+
+document.getElementById("sendCartWaBtn").addEventListener("click", () => {
+  const entries = Object.values(cart);
+  if (entries.length === 0) return;
+  let total = 0;
+  const lines = entries.map(({ product, qty }) => {
+    const sub = qty * product.precio;
+    total += sub;
+    return `• ${qty}x ${product.producto} (#${product.id}) — ${formatPrice(sub)}`;
+  });
+  const fullText =
+    `Hola *ELITE PC EC*, quiero confirmar este armado:\n\n` +
+    `${lines.join("\n")}\n\n` +
+    `📦 *Entrega:* ${selectedDelivery}\n` +
+    `💳 *Pago:* ${selectedPayment}\n` +
+    `💰 *Total estimado:* ${formatPrice(total)}`;
+  const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(fullText)}`;
+  window.open(waUrl, "_blank", "noopener,noreferrer");
+});
+
+document.getElementById("closeLightbox").addEventListener("click", () => {
+  document.getElementById("lightboxModal").classList.remove("open");
+});
+document.getElementById("lightboxModal").addEventListener("click", (e) => {
+  if (e.target.id === "lightboxModal") document.getElementById("lightboxModal").classList.remove("open");
+});
+document.getElementById("cartModal").addEventListener("click", (e) => {
+  if (e.target.id === "cartModal") document.getElementById("cartModal").classList.remove("open");
+});
+
+/* =========================================================
+   ACCESIBILIDAD DE TECLADO
+   ========================================================= */
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    document.getElementById("cartModal").classList.remove("open");
+    document.getElementById("lightboxModal").classList.remove("open");
+  }
+});
+document.getElementById("cartBar").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); }
+});
+
+/* =========================================================
+   INICIALIZACIÓN
+   ========================================================= */
+cargarCatalogo();
