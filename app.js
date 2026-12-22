@@ -232,7 +232,7 @@ function addToCart(product) {
     }
   } else {
     cart[product.id] = { product, qty: 1 };
-    showToast("Agregado a tu armado");
+    showToast("Agregado a tu carrito");
   }
   saveCart();
   updateCartUI(true);
@@ -615,20 +615,25 @@ function renderProducts() {
     const footer = document.createElement("div");
     footer.className = "card-footer";
 
+    const priceRow = document.createElement("div");
+    priceRow.className = "price-row";
+    const price = document.createElement("span");
+    price.className = "precio";
+    price.textContent = priceFormatted;
+    priceRow.appendChild(price);
+
     if (inCartQty > 0) {
-      const inCartRow = document.createElement("div");
-      inCartRow.className = "in-cart-row";
       const tag = document.createElement("span");
       tag.className = "in-cart-tag";
       tag.textContent = `En lista: ${inCartQty}`;
-      inCartRow.appendChild(tag);
-      footer.appendChild(inCartRow);
+      priceRow.appendChild(tag);
     }
+    footer.appendChild(priceRow);
 
     if (isSold) {
       const btnDisabled = document.createElement("span");
       btnDisabled.className = "btn-disabled";
-      appendPillLabelWithPrice(btnDisabled, "Agotado", priceFormatted);
+      btnDisabled.textContent = "Agotado";
       footer.appendChild(btnDisabled);
     } else {
       const actionRow = document.createElement("div");
@@ -637,7 +642,7 @@ function renderProducts() {
       const addBtn = document.createElement("button");
       addBtn.type = "button";
       addBtn.className = `btn-add ${inCartQty > 0 ? "added" : ""}`;
-      appendPillLabelWithPrice(addBtn, inCartQty > 0 ? "+ Sumar" : "+ Agregar", priceFormatted);
+      addBtn.textContent = inCartQty > 0 ? "Sumar" : "+ Agregar";
       addBtn.addEventListener("click", () => addToCart(item));
 
       const singleMsg = encodeURIComponent(
@@ -773,7 +778,7 @@ document.getElementById("sendCartWaBtn").addEventListener("click", () => {
     return `• ${qty}x ${product.producto} (#${product.id}) — ${formatPrice(sub)}`;
   });
   const fullText =
-    `Hola *ELITE PC EC*, quiero confirmar este armado:\n\n` +
+    `Hola *ELITE PC EC*, quiero confirmar este pedido:\n\n` +
     `${lines.join("\n")}\n\n` +
     `📦 *Entrega:* ${selectedDelivery}\n` +
     `💳 *Pago:* ${selectedPayment}\n` +
