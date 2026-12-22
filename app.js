@@ -5,6 +5,8 @@ const SHEET_URL = "/api/productos";
 const WHATSAPP_NUMBER = "593961323817";
 const CART_STORAGE_KEY = "elitepc_cart_v1";
 
+const WA_ICON_SVG = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.59 5.96L0 24l6.29-1.65a11.86 11.86 0 0 0 5.77 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42ZM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.84 9.84 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.9 9.88Zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z"/></svg>`;
+
 const CAT_ICONS = {
   gpu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="8" cy="12" r="2.5"/><circle cx="15" cy="12" r="2.5"/></svg>`,
   cpu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M15 9h4M18 9h4M18 15h4"/></svg>`,
@@ -154,6 +156,18 @@ function formatPrice(val) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   })}`;
+}
+
+function appendPillLabelWithPrice(targetEl, labelText, priceText) {
+  const label = document.createElement("span");
+  label.textContent = labelText;
+  const dot = document.createElement("span");
+  dot.className = "btn-dot";
+  dot.textContent = "•";
+  const price = document.createElement("span");
+  price.className = "btn-price";
+  price.textContent = priceText;
+  targetEl.append(label, dot, price);
 }
 
 function showToast(text) {
@@ -445,13 +459,13 @@ function openLightbox(item) {
   if (isSold) {
     const soldSpan = document.createElement("span");
     soldSpan.className = "btn-disabled";
-    soldSpan.textContent = "Producto agotado";
+    appendPillLabelWithPrice(soldSpan, "Producto agotado", formatPrice(item.precio));
     actions.appendChild(soldSpan);
   } else {
     const addBtn = document.createElement("button");
     addBtn.type = "button";
     addBtn.className = "lb-btn-primary";
-    addBtn.textContent = `+ Agregar · ${formatPrice(item.precio)}`;
+    appendPillLabelWithPrice(addBtn, "+ Agregar", formatPrice(item.precio));
     addBtn.addEventListener("click", () => {
       addToCart(item);
       document.getElementById("lightboxModal").classList.remove("open");
@@ -465,7 +479,10 @@ function openLightbox(item) {
     waBtn.target = "_blank";
     waBtn.rel = "noopener noreferrer";
     waBtn.className = "lb-btn-wa";
-    waBtn.textContent = "WhatsApp";
+    waBtn.innerHTML = WA_ICON_SVG;
+    const waLabel = document.createElement("span");
+    waLabel.textContent = "WhatsApp";
+    waBtn.appendChild(waLabel);
     actions.append(addBtn, waBtn);
   }
 
@@ -598,25 +615,20 @@ function renderProducts() {
     const footer = document.createElement("div");
     footer.className = "card-footer";
 
-    const priceRow = document.createElement("div");
-    priceRow.className = "price-row";
-    const price = document.createElement("span");
-    price.className = "precio";
-    price.textContent = priceFormatted;
-    priceRow.appendChild(price);
-
     if (inCartQty > 0) {
+      const inCartRow = document.createElement("div");
+      inCartRow.className = "in-cart-row";
       const tag = document.createElement("span");
       tag.className = "in-cart-tag";
       tag.textContent = `En lista: ${inCartQty}`;
-      priceRow.appendChild(tag);
+      inCartRow.appendChild(tag);
+      footer.appendChild(inCartRow);
     }
-    footer.appendChild(priceRow);
 
     if (isSold) {
       const btnDisabled = document.createElement("span");
       btnDisabled.className = "btn-disabled";
-      btnDisabled.textContent = "Agotado";
+      appendPillLabelWithPrice(btnDisabled, "Agotado", priceFormatted);
       footer.appendChild(btnDisabled);
     } else {
       const actionRow = document.createElement("div");
@@ -625,7 +637,7 @@ function renderProducts() {
       const addBtn = document.createElement("button");
       addBtn.type = "button";
       addBtn.className = `btn-add ${inCartQty > 0 ? "added" : ""}`;
-      addBtn.textContent = inCartQty > 0 ? "+ Sumar" : "+ Agregar";
+      appendPillLabelWithPrice(addBtn, inCartQty > 0 ? "+ Sumar" : "+ Agregar", priceFormatted);
       addBtn.addEventListener("click", () => addToCart(item));
 
       const singleMsg = encodeURIComponent(
@@ -636,7 +648,9 @@ function renderProducts() {
       waLink.target = "_blank";
       waLink.rel = "noopener noreferrer";
       waLink.className = "btn-wa-direct";
-      waLink.textContent = "WA";
+      waLink.title = "Consultar por WhatsApp";
+      waLink.setAttribute("aria-label", "Consultar por WhatsApp");
+      waLink.innerHTML = WA_ICON_SVG;
 
       actionRow.append(addBtn, waLink);
       footer.appendChild(actionRow);
@@ -699,6 +713,13 @@ async function cargarCatalogo() {
 /* =========================================================
    EVENTOS DE INTERFAZ Y ENVÍO DE PEDIDO POR WHATSAPP
    ========================================================= */
+const closeInfoBarBtn = document.getElementById("closeInfoBar");
+if (closeInfoBarBtn) {
+  closeInfoBarBtn.addEventListener("click", () => {
+    document.getElementById("infoBar").classList.add("hidden");
+  });
+}
+
 document.getElementById("searchInput").addEventListener("input", renderProducts);
 document.getElementById("sortSelect").addEventListener("change", renderProducts);
 document.getElementById("hideSoldCheckbox").addEventListener("change", renderProducts);
