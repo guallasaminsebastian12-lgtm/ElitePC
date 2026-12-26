@@ -15,6 +15,8 @@ const CAT_ICONS = {
   ram: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M6 11v2M10 11v2M14 11v2M18 11v2"/></svg>`,
   ssd: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v8"/></svg>`,
   psu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="10" cy="12" r="3.5"/></svg>`,
+  keyboard: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>`,
+  headset: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>`,
   mouse: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg>`
 };
 
@@ -70,6 +72,29 @@ const PRODUCT_SVGS = {
 <rect x="28" y="48" width="144" height="104" rx="8" fill="#18181b" stroke="#09090b" stroke-width="3"/>
 <circle cx="80" cy="100" r="36" fill="#09090b" stroke="#3f3f46" stroke-width="2.5"/>
 <circle cx="80" cy="100" r="10" fill="#0077E6"/>
+</svg>`,
+  keyboard: `<svg class="product-art" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="14" y="64" width="172" height="72" rx="10" fill="#18181b" stroke="#09090b" stroke-width="3"/>
+<line x1="26" y1="72" x2="174" y2="72" stroke="#0077E6" stroke-width="2.5"/>
+<rect x="26" y="82" width="18" height="14" rx="3" fill="#0077E6"/>
+<rect x="50" y="82" width="18" height="14" rx="3" fill="#09090b" stroke="#38bdf8" stroke-width="1.5"/>
+<rect x="74" y="82" width="18" height="14" rx="3" fill="#09090b" stroke="#3f3f46" stroke-width="1.5"/>
+<rect x="98" y="82" width="18" height="14" rx="3" fill="#09090b" stroke="#3f3f46" stroke-width="1.5"/>
+<rect x="122" y="82" width="18" height="14" rx="3" fill="#09090b" stroke="#3f3f46" stroke-width="1.5"/>
+<rect x="146" y="82" width="28" height="14" rx="3" fill="#38bdf8"/>
+<rect x="26" y="102" width="24" height="14" rx="3" fill="#09090b" stroke="#3f3f46" stroke-width="1.5"/>
+<rect x="56" y="102" width="84" height="14" rx="3" fill="#09090b" stroke="#0077E6" stroke-width="2"/>
+<rect x="146" y="102" width="28" height="14" rx="3" fill="#09090b" stroke="#3f3f46" stroke-width="1.5"/>
+</svg>`,
+  headset: `<svg class="product-art" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M44 108V94C44 63.07 69.07 38 100 38C130.93 38 156 63.07 156 94V108" stroke="#18181b" stroke-width="10" stroke-linecap="round"/>
+<path d="M56 84C62 59 79 46 100 46C121 46 138 59 144 84" stroke="#0077E6" stroke-width="3.5" stroke-linecap="round"/>
+<rect x="30" y="98" width="26" height="52" rx="12" fill="#18181b" stroke="#09090b" stroke-width="3"/>
+<rect x="144" y="98" width="26" height="52" rx="12" fill="#18181b" stroke="#09090b" stroke-width="3"/>
+<line x1="40" y1="110" x2="40" y2="138" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+<line x1="160" y1="110" x2="160" y2="138" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+<path d="M50 146C56 162 72 168 94 168" stroke="#09090b" stroke-width="4" stroke-linecap="round"/>
+<circle cx="98" cy="168" r="5" fill="#0077E6"/>
 </svg>`,
   mouse: `<svg class="product-art" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
 <rect x="64" y="26" width="72" height="148" rx="36" fill="#ffffff" stroke="#18181b" stroke-width="3.5"/>
@@ -141,7 +166,9 @@ function svgPorTipo(tipo, nombre) {
   if (/\bram\b|memoria/.test(t)) return "ram";
   if (/ssd|nvme|disco|almacen/.test(t)) return "ssd";
   if (/fuente|psu/.test(t)) return "psu";
-  if (/mouse|teclado|audifono|periferico/.test(t)) return "mouse";
+  if (/teclado|keyboard/.test(t)) return "keyboard";
+  if (/audifono|auricular|headset|casco/.test(t)) return "headset";
+  if (/mouse|raton|periferico/.test(t)) return "mouse";
   return "gpu";
 }
 
@@ -177,20 +204,37 @@ function showToast(text) {
   setTimeout(() => toast.classList.remove("show"), 2200);
 }
 
+function syncBodyScrollLock() {
+  const anyOpen =
+    document.getElementById("cartModal").classList.contains("open") ||
+    document.getElementById("lightboxModal").classList.contains("open");
+  document.body.classList.toggle("modal-open", anyOpen);
+}
+
 function copyTextToClipboard(text) {
-  const textarea = document.createElement("textarea");
-  textarea.value = text;
-  textarea.style.position = "fixed";
-  textarea.style.opacity = "0";
-  document.body.appendChild(textarea);
-  textarea.select();
-  try {
-    document.execCommand("copy");
-    showToast("Enlace directo copiado");
-  } catch (err) {
-    showToast("No se pudo copiar el enlace");
+  const fallbackCopy = () => {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      const ok = document.execCommand("copy");
+      showToast(ok ? "Enlace directo copiado" : "No se pudo copiar el enlace");
+    } catch (err) {
+      showToast("No se pudo copiar el enlace");
+    }
+    document.body.removeChild(textarea);
+  };
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text)
+      .then(() => showToast("Enlace directo copiado"))
+      .catch(() => fallbackCopy());
+    return;
   }
-  document.body.removeChild(textarea);
+  fallbackCopy();
 }
 
 /* =========================================================
@@ -295,6 +339,7 @@ function updateCartUI(animate = false) {
   } else {
     bar.classList.remove("visible");
     document.getElementById("cartModal").classList.remove("open");
+    syncBodyScrollLock();
   }
 }
 
@@ -469,6 +514,7 @@ function openLightbox(item) {
     addBtn.addEventListener("click", () => {
       addToCart(item);
       document.getElementById("lightboxModal").classList.remove("open");
+      syncBodyScrollLock();
     });
 
     const singleMsg = encodeURIComponent(
@@ -487,6 +533,7 @@ function openLightbox(item) {
   }
 
   document.getElementById("lightboxModal").classList.add("open");
+  syncBodyScrollLock();
 }
 
 function copyShareLink(key) {
@@ -743,9 +790,11 @@ document.getElementById("clearSharedBtn").addEventListener("click", () => {
 document.getElementById("cartBar").addEventListener("click", () => {
   renderCartModal();
   document.getElementById("cartModal").classList.add("open");
+  syncBodyScrollLock();
 });
 document.getElementById("closeCartModal").addEventListener("click", () => {
   document.getElementById("cartModal").classList.remove("open");
+  syncBodyScrollLock();
 });
 
 document.querySelectorAll("#deliverySelector .pill-opt").forEach(btn => {
@@ -792,12 +841,19 @@ document.getElementById("sendCartWaBtn").addEventListener("click", () => {
 
 document.getElementById("closeLightbox").addEventListener("click", () => {
   document.getElementById("lightboxModal").classList.remove("open");
+  syncBodyScrollLock();
 });
 document.getElementById("lightboxModal").addEventListener("click", (e) => {
-  if (e.target.id === "lightboxModal") document.getElementById("lightboxModal").classList.remove("open");
+  if (e.target.id === "lightboxModal") {
+    document.getElementById("lightboxModal").classList.remove("open");
+    syncBodyScrollLock();
+  }
 });
 document.getElementById("cartModal").addEventListener("click", (e) => {
-  if (e.target.id === "cartModal") document.getElementById("cartModal").classList.remove("open");
+  if (e.target.id === "cartModal") {
+    document.getElementById("cartModal").classList.remove("open");
+    syncBodyScrollLock();
+  }
 });
 
 /* =========================================================
@@ -807,6 +863,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     document.getElementById("cartModal").classList.remove("open");
     document.getElementById("lightboxModal").classList.remove("open");
+    syncBodyScrollLock();
   }
 });
 document.getElementById("cartBar").addEventListener("keydown", (e) => {
