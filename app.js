@@ -128,8 +128,8 @@ function parseCSV(t) {
 function getSafePhotoUrl(url) {
   const clean = String(url || "").trim();
   if (!clean.startsWith("https://res.cloudinary.com/")) return "";
-  if (!clean.includes("/upload/") || /\/upload\/[^/]*(c_pad|e_trim)/.test(clean)) return clean;
-  return clean.replace("/upload/", "/upload/f_auto,q_auto/c_pad,w_800,h_800,b_auto/");
+  if (!clean.includes("/upload/") || /\/upload\/[^/]*(c_pad|c_lpad|e_trim)/.test(clean)) return clean;
+  return clean.replace("/upload/", "/upload/f_auto,q_auto/c_pad,w_720,h_720,b_white/c_lpad,w_800,h_800,b_white/");
 }
 
 function svgPorTipo(tipo, nombre) {
@@ -572,6 +572,9 @@ function renderProducts() {
     const artContainer = document.createElement("div");
     artContainer.style.width = "100%";
     artContainer.style.height = "100%";
+    artContainer.style.minWidth = "0";
+    artContainer.style.minHeight = "0";
+    artContainer.style.overflow = "hidden";
     artContainer.style.display = "flex";
     artContainer.style.alignItems = "center";
     artContainer.style.justifyContent = "center";
