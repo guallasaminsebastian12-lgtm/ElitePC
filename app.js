@@ -122,10 +122,15 @@ const PRODUCT_SVGS = {
 /* =========================================================
    ESTADO GLOBAL
    ========================================================= */
+const DEFAULT_DOC_TITLE = "ELITE PC EC | Hardware • Gaming • Peripherals";
+
 let allProducts = [];
 let selectedCat = "Todos";
 let selectedBrand = "Todas";
 let sharedItemId = new URLSearchParams(window.location.search).get("item");
+let activeProductId = null;
+let savedCatalogScrollY = 0;
+let isReturningToCatalog = false;
 let cart = {};
 let selectedDelivery = "Retiro en Quito";
 let selectedPayment = "Transferencia";
@@ -223,10 +228,8 @@ function showToast(text) {
 }
 
 function syncBodyScrollLock() {
-  const anyOpen =
-    document.getElementById("cartModal").classList.contains("open") ||
-    document.getElementById("lightboxModal").classList.contains("open");
-  document.body.classList.toggle("modal-open", anyOpen);
+  const cartOpen = document.getElementById("cartModal").classList.contains("open");
+  document.body.classList.toggle("modal-open", cartOpen);
 }
 
 function copyTextToClipboard(text) {
@@ -285,20 +288,33 @@ function syncCartWithCatalog() {
   } catch (e) {}
 }
 
-function addToCart(product) {
+function addToCart(product, qtyToAdd = 1) {
   const maxStock = Math.max(1, parseInt(product.stock, 10) || 1);
+  const safeAdd = Math.max(1, parseInt(qtyToAdd, 10) || 1);
   const existing = cart[product.id];
+  const currentQty = existing ? existing.qty : 0;
+  const remaining = maxStock - currentQty;
+
+  if (remaining <= 0) {
+    showToast(`Stock máximo alcanzado (${maxStock})`);
+    return;
+  }
+
+  const addedNow = Math.min(safeAdd, remaining);
   if (existing) {
-    if (existing.qty < maxStock) {
-      existing.qty += 1;
-      showToast(`Sumado: ${product.producto}`);
-    } else {
-      showToast(`Stock máximo alcanzado (${maxStock})`);
-      return;
-    }
+    existing.qty += addedNow;
+    showToast(
+      addedNow > 1
+        ? `Sumados ${addedNow}x: ${product.producto}`
+        : `Sumado: ${product.producto}`
+    );
   } else {
-    cart[product.id] = { product, qty: 1 };
-    showToast("Agregado a tu carrito");
+    cart[product.id] = { product, qty: addedNow };
+    showToast(
+      addedNow > 1
+        ? `Agregados (${addedNow}) a tu carrito`
+        : "Agregado a tu carrito"
+    );
   }
   saveCart();
   updateCartUI(true);
@@ -365,14 +381,37 @@ function updateCartUI(animate = false) {
   }
 }
 
+function bindImgRetryAndFallback(img, rawUrl, onFallback) {
+  const cleanSrc = String(rawUrl || "").trim();
+  if (!cleanSrc) {
+    onFallback();
+    return;
+  }
+  let retried = false;
+  img.onerror = () => {
+    if (!retried) {
+      retried = true;
+      setTimeout(() => {
+        if (!img.isConnected) return;
+        const sep = cleanSrc.includes("?") ? "&" : "?";
+        img.src = `${cleanSrc}${sep}_r=${Date.now()}`;
+      }, 800);
+      return;
+    }
+    img.onerror = null;
+    onFallback();
+  };
+  img.src = cleanSrc;
+}
+
 function createThumbNode(product) {
-  if (product.foto) {
+  const cleanFoto = String(product.foto || "").trim();
+  if (cleanFoto) {
     const img = document.createElement("img");
-    img.src = product.foto;
     img.alt = product.producto;
-    img.onerror = () => {
+    bindImgRetryAndFallback(img, cleanFoto, () => {
       img.replaceWith(createSvgFallback(product.svgKey));
-    };
+    });
     return img;
   }
   return createSvgFallback(product.svgKey);
@@ -468,15 +507,28 @@ function renderCartModal() {
 }
 
 /* =========================================================
-   FILTROS, LIGHTBOX Y RENDERIZADO DEL CATÁLOGO
+   FILTROS, PÁGINA DE PRODUCTO Y RENDERIZADO DEL CATÁLOGO
    ========================================================= */
 function buildFilters(products) {
   const container = document.getElementById("filterContainer");
   container.querySelectorAll(".filter-btn:not([data-cat='Todos'])").forEach(el => el.remove());
   const cats = [...new Set(products.map(p => p.categoria.trim()).filter(Boolean))];
+  if (selectedCat !== "Todos" && !cats.includes(selectedCat)) {
+    selectedCat = "Todos";
+  }
+
+  const todosBtn = container.querySelector('[data-cat="Todos"]');
+  todosBtn.classList.toggle("active", selectedCat === "Todos");
+  todosBtn.onclick = (e) => {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    e.currentTarget.classList.add("active");
+    selectedCat = "Todos";
+    renderProducts();
+  };
+
   cats.forEach(cat => {
     const btn = document.createElement("button");
-    btn.className = "filter-btn";
+    btn.className = `filter-btn${selectedCat === cat ? " active" : ""}`;
     const iconKey = svgPorTipo(cat, "");
     btn.innerHTML = CAT_ICONS[iconKey] || CAT_ICONS.gpu;
     const label = document.createElement("span");
@@ -489,12 +541,6 @@ function buildFilters(products) {
       renderProducts();
     });
     container.appendChild(btn);
-  });
-  container.querySelector('[data-cat="Todos"]').addEventListener("click", (e) => {
-    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-    e.currentTarget.classList.add("active");
-    selectedCat = "Todos";
-    renderProducts();
   });
 }
 
@@ -606,27 +652,132 @@ function getRelatedProducts(currentItem, limit = 3) {
   return scored.slice(0, limit).map(entry => entry.product);
 }
 
-function openLightbox(item) {
+function openProductPage(item, { pushHistory = true } = {}) {
+  if (activeProductId === null) {
+    savedCatalogScrollY = window.scrollY;
+  }
+  activeProductId = item.id;
+
+  document.getElementById("catalogView").hidden = true;
+  document.getElementById("productDetailView").hidden = false;
+
+  if (pushHistory) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("item", item.id);
+    const depth = (window.history.state?.depth || 0) + 1;
+    window.history.pushState({ productId: item.id, depth }, "", url.toString());
+  }
+
+  document.title = `${item.producto} | ELITE PC EC`;
+
   const isSold = item.estado.toLowerCase().includes("agotado") || item.stock <= 0;
-  const visual = document.getElementById("lightboxVisual");
+  const visual = document.getElementById("pdVisual");
   visual.replaceChildren();
-  if (item.foto) {
+  const cleanFoto = String(item.foto || "").trim();
+  if (cleanFoto) {
     const img = document.createElement("img");
-    img.src = item.foto;
     img.alt = item.producto;
-    img.onerror = () => {
-      visual.innerHTML = PRODUCT_SVGS[item.svgKey] || PRODUCT_SVGS.gpu;
-    };
     visual.appendChild(img);
+    bindImgRetryAndFallback(img, cleanFoto, () => {
+      visual.innerHTML = PRODUCT_SVGS[item.svgKey] || PRODUCT_SVGS.gpu;
+    });
   } else {
     visual.innerHTML = PRODUCT_SVGS[item.svgKey] || PRODUCT_SVGS.gpu;
   }
-  document.getElementById("lightboxCat").textContent = item.categoria;
-  document.getElementById("lightboxBrand").textContent = item.marca;
-  document.getElementById("lightboxCode").textContent = `#${item.id}`;
-  document.getElementById("lightboxTitle").textContent = item.producto;
 
-  const specsContainer = document.getElementById("lightboxSpecs");
+  document.getElementById("pdBreadcrumb").textContent = `Catálogo / ${item.categoria} / ${item.marca}`;
+  document.getElementById("pdCat").textContent = item.categoria;
+  document.getElementById("pdBrand").textContent = item.marca;
+  document.getElementById("pdCode").textContent = `#${item.id}`;
+  document.getElementById("pdTitle").textContent = item.producto;
+  document.getElementById("pdPrice").textContent = formatPrice(item.precio);
+
+  const pdStockEl = document.getElementById("pdStock");
+  if (isSold) {
+    pdStockEl.textContent = "Estado: Agotado";
+    pdStockEl.classList.remove("low-stock");
+  } else if (item.stock === 1) {
+    pdStockEl.textContent = "¡Última unidad disponible!";
+    pdStockEl.classList.add("low-stock");
+  } else {
+    pdStockEl.textContent = `Stock disponible: ${item.stock} unid.`;
+    pdStockEl.classList.remove("low-stock");
+  }
+
+  const buyControls = document.getElementById("pdBuyControls");
+  buyControls.replaceChildren();
+  if (isSold) {
+    const soldSpan = document.createElement("span");
+    soldSpan.className = "btn-disabled";
+    soldSpan.textContent = "Producto agotado";
+    buyControls.appendChild(soldSpan);
+  } else {
+    const maxStock = Math.max(1, parseInt(item.stock, 10) || 1);
+    let selectedQty = 1;
+
+    const stepper = document.createElement("div");
+    stepper.className = "qty-stepper pd-qty-stepper";
+
+    const btnMinus = document.createElement("button");
+    btnMinus.type = "button";
+    btnMinus.className = "qty-btn";
+    btnMinus.setAttribute("aria-label", "Disminuir cantidad");
+    btnMinus.textContent = "−";
+
+    const qtyVal = document.createElement("span");
+    qtyVal.className = "qty-val";
+    qtyVal.textContent = "1";
+
+    const btnPlus = document.createElement("button");
+    btnPlus.type = "button";
+    btnPlus.className = "qty-btn";
+    btnPlus.setAttribute("aria-label", "Aumentar cantidad");
+    btnPlus.textContent = "+";
+
+    btnMinus.addEventListener("click", () => {
+      if (selectedQty > 1) {
+        selectedQty -= 1;
+        qtyVal.textContent = String(selectedQty);
+      }
+    });
+    btnPlus.addEventListener("click", () => {
+      if (selectedQty < maxStock) {
+        selectedQty += 1;
+        qtyVal.textContent = String(selectedQty);
+      } else {
+        showToast(`Solo hay ${maxStock} en stock`);
+      }
+    });
+
+    stepper.append(btnMinus, qtyVal, btnPlus);
+
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "pd-btn-add";
+    addBtn.textContent = "+ Agregar al carrito";
+    addBtn.addEventListener("click", () => {
+      addToCart(item, selectedQty);
+    });
+
+    const singleMsg = encodeURIComponent(
+      `Hola ELITE PC EC, me interesa este producto:\n• Producto: ${item.producto} (#${item.id})\n• Categoría: ${item.categoria}\n• Precio: ${formatPrice(item.precio)}`
+    );
+    const waBtn = document.createElement("a");
+    waBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${singleMsg}`;
+    waBtn.target = "_blank";
+    waBtn.rel = "noopener noreferrer";
+    waBtn.className = "pd-btn-wa";
+    waBtn.innerHTML = WA_ICON_SVG;
+    const waLabel = document.createElement("span");
+    waLabel.textContent = "Consultar por WhatsApp";
+    waBtn.appendChild(waLabel);
+
+    buyControls.append(stepper, addBtn, waBtn);
+  }
+
+  document.getElementById("pdShareBtn").onclick = () => copyShareLink(item.id);
+
+  const specsContainer = document.getElementById("pdSpecs");
   specsContainer.replaceChildren();
   const rawSpecs = item.especificaciones || "Componente original con garantía ELITE PC EC.";
   const specParts = rawSpecs.split("•").map(s => s.trim()).filter(Boolean);
@@ -645,55 +796,9 @@ function openLightbox(item) {
     specsContainer.appendChild(p);
   }
 
-  const lightboxStockEl = document.getElementById("lightboxStock");
-  if (isSold) {
-    lightboxStockEl.textContent = "Estado: Agotado";
-    lightboxStockEl.classList.remove("low-stock");
-  } else if (item.stock === 1) {
-    lightboxStockEl.textContent = "¡Última unidad disponible!";
-    lightboxStockEl.classList.add("low-stock");
-  } else {
-    lightboxStockEl.textContent = `Stock disponible: ${item.stock} unid.`;
-    lightboxStockEl.classList.remove("low-stock");
-  }
-  document.getElementById("lightboxPrice").textContent = formatPrice(item.precio);
-
-  const actions = document.getElementById("lightboxActions");
-  actions.replaceChildren();
-  if (isSold) {
-    const soldSpan = document.createElement("span");
-    soldSpan.className = "btn-disabled";
-    appendPillLabelWithPrice(soldSpan, "Producto agotado", formatPrice(item.precio));
-    actions.appendChild(soldSpan);
-  } else {
-    const addBtn = document.createElement("button");
-    addBtn.type = "button";
-    addBtn.className = "lb-btn-primary";
-    appendPillLabelWithPrice(addBtn, "+ Agregar", formatPrice(item.precio));
-    addBtn.addEventListener("click", () => {
-      addToCart(item);
-      document.getElementById("lightboxModal").classList.remove("open");
-      syncBodyScrollLock();
-    });
-
-    const singleMsg = encodeURIComponent(
-      `Hola ELITE PC EC, me interesa este producto:\n• Producto: ${item.producto} (#${item.id})\n• Categoría: ${item.categoria}\n• Precio: ${formatPrice(item.precio)}`
-    );
-    const waBtn = document.createElement("a");
-    waBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${singleMsg}`;
-    waBtn.target = "_blank";
-    waBtn.rel = "noopener noreferrer";
-    waBtn.className = "lb-btn-wa";
-    waBtn.innerHTML = WA_ICON_SVG;
-    const waLabel = document.createElement("span");
-    waLabel.textContent = "WhatsApp";
-    waBtn.appendChild(waLabel);
-    actions.append(addBtn, waBtn);
-  }
-
-  const relatedContainer = document.getElementById("lightboxRelated");
+  const relatedContainer = document.getElementById("pdRelated");
   relatedContainer.replaceChildren();
-  const relatedItems = getRelatedProducts(item, 3);
+  const relatedItems = getRelatedProducts(item, 4);
   if (relatedItems.length === 0) {
     relatedContainer.style.display = "none";
   } else {
@@ -724,9 +829,7 @@ function openLightbox(item) {
 
       relCard.append(relThumb, relName, relPrice);
       relCard.addEventListener("click", () => {
-        openLightbox(rel);
-        const lbCard = document.querySelector(".lightbox-card");
-        if (lbCard) lbCard.scrollTop = 0;
+        openProductPage(rel);
       });
       relGrid.appendChild(relCard);
     });
@@ -734,8 +837,38 @@ function openLightbox(item) {
     relatedContainer.append(relTitle, relGrid);
   }
 
-  document.getElementById("lightboxModal").classList.add("open");
-  syncBodyScrollLock();
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+function closeProductPage({ pushHistory = true } = {}) {
+  activeProductId = null;
+  sharedItemId = null;
+
+  document.getElementById("productDetailView").hidden = true;
+  document.getElementById("catalogView").hidden = false;
+  document.title = DEFAULT_DOC_TITLE;
+
+  if (pushHistory) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("item");
+    window.history.pushState({}, "", url.toString());
+  }
+
+  renderProducts();
+  requestAnimationFrame(() => window.scrollTo(0, savedCatalogScrollY));
+}
+
+// Vuelve a la entrada de historial que ya existe, en vez de apilar otra: así
+// el "Atrás" del móvil no reabre el producto recién cerrado.
+function returnToCatalog() {
+  if (isReturningToCatalog) return;
+  const depth = window.history.state?.depth;
+  if (depth > 0) {
+    isReturningToCatalog = true;
+    window.history.go(-depth);
+    return;
+  }
+  closeProductPage({ pushHistory: true });
 }
 
 function copyShareLink(key) {
@@ -803,7 +936,7 @@ function renderProducts() {
     imgWrap.title = "Haz clic para ver detalles";
     imgWrap.addEventListener("click", (e) => {
       if (e.target.closest(".btn-share")) return;
-      openLightbox(item);
+      openProductPage(item);
     });
 
     const badgeCat = document.createElement("span");
@@ -837,16 +970,16 @@ function renderProducts() {
     artContainer.style.alignItems = "center";
     artContainer.style.justifyContent = "center";
 
-    if (item.foto) {
+    const cleanFoto = String(item.foto || "").trim();
+    if (cleanFoto) {
       const img = document.createElement("img");
       img.className = "product-photo";
-      img.src = item.foto;
       img.alt = item.producto;
       img.loading = "lazy";
-      img.onerror = () => {
-        artContainer.innerHTML = PRODUCT_SVGS[item.svgKey] || PRODUCT_SVGS.gpu;
-      };
       artContainer.appendChild(img);
+      bindImgRetryAndFallback(img, cleanFoto, () => {
+        artContainer.innerHTML = PRODUCT_SVGS[item.svgKey] || PRODUCT_SVGS.gpu;
+      });
     } else {
       artContainer.innerHTML = PRODUCT_SVGS[item.svgKey] || PRODUCT_SVGS.gpu;
     }
@@ -873,6 +1006,7 @@ function renderProducts() {
     const title = document.createElement("h2");
     title.className = "titulo";
     title.textContent = item.producto;
+    title.addEventListener("click", () => openProductPage(item));
 
     const specs = document.createElement("div");
     specs.className = "specs";
@@ -936,13 +1070,20 @@ function renderProducts() {
 /* =========================================================
    CARGA DEL CATÁLOGO DESDE /api/productos
    ========================================================= */
+let activeCatalogRequestId = 0;
+
 async function cargarCatalogo() {
+  const requestId = ++activeCatalogRequestId;
   const st = document.getElementById("statusMsg");
-  renderSkeletons(8);
+  // Recarga por BFCache: se conserva lo ya pintado para no perder el scroll
+  const isRefresh = allProducts.length > 0;
+  if (!isRefresh) renderSkeletons(8);
   try {
-    const res = await fetch(SHEET_URL, { cache: "no-store" });
+    const res = await fetch(`${SHEET_URL}?_t=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) throw new Error(res.status);
-    const filas = parseCSV(await res.text()).filter(r => r.some(x => x.trim()));
+    const csvText = await res.text();
+    if (requestId !== activeCatalogRequestId) return;
+    const filas = parseCSV(csvText).filter(r => r.some(x => x.trim()));
     const cab = filas.shift().map(norm);
     const col = n => cab.indexOf(n);
     allProducts = filas.map(r => {
@@ -974,9 +1115,43 @@ async function cargarCatalogo() {
     buildFilters(allProducts);
     buildBrandFilter(allProducts);
     syncCartWithCatalog();
-    renderProducts();
+
+    const targetItemId = sharedItemId || activeProductId;
+    // Aterrizaje directo desde /?item=ID (WhatsApp): no es una recarga por BFCache
+    // history.state sobrevive a F5 y a pestañas descartadas: ahí no se duplica la entrada.
+    const isDirectLanding =
+      Boolean(sharedItemId) && activeProductId === null && !window.history.state?.productId;
+    if (targetItemId) {
+      const found = allProducts.find(
+        p => p.id.toLowerCase() === targetItemId.toLowerCase()
+      );
+      sharedItemId = null;
+      renderProducts();
+      if (found && isDirectLanding) {
+        // Se inserta el catálogo como entrada previa del historial para que el
+        // botón "Atrás" del móvil vuelva al catálogo en vez de salir del sitio.
+        const baseUrl = new URL(window.location.href);
+        baseUrl.searchParams.delete("item");
+        window.history.replaceState({}, "", baseUrl.toString());
+        openProductPage(found, { pushHistory: true });
+      } else if (found) {
+        const keepScrollY = window.scrollY;
+        openProductPage(found, { pushHistory: false });
+        if (isRefresh) window.scrollTo({ top: keepScrollY, behavior: "instant" });
+      } else {
+        if (activeProductId !== null) closeProductPage({ pushHistory: false });
+        const url = new URL(window.location.href);
+        url.searchParams.delete("item");
+        window.history.replaceState({}, "", url.toString());
+        showToast("Producto no encontrado");
+      }
+    } else {
+      renderProducts();
+    }
   } catch (e) {
+    if (requestId !== activeCatalogRequestId) return;
     console.warn("No se pudo leer la hoja", e);
+    if (isRefresh) return;
     document.getElementById("productGrid").replaceChildren();
     st.style.display = "block";
     st.textContent = "No pudimos cargar el catálogo. Escríbenos por WhatsApp y te ayudamos.";
@@ -1061,16 +1236,43 @@ document.getElementById("sendCartWaBtn").addEventListener("click", () => {
   window.open(waUrl, "_blank", "noopener,noreferrer");
 });
 
-document.getElementById("closeLightbox").addEventListener("click", () => {
-  document.getElementById("lightboxModal").classList.remove("open");
-  syncBodyScrollLock();
-});
-document.getElementById("lightboxModal").addEventListener("click", (e) => {
-  if (e.target.id === "lightboxModal") {
-    document.getElementById("lightboxModal").classList.remove("open");
-    syncBodyScrollLock();
+document.getElementById("pdBackBtn").addEventListener("click", returnToCatalog);
+
+const logoLockup = document.querySelector(".logo-lockup");
+if (logoLockup) {
+  logoLockup.addEventListener("click", (e) => {
+    if (activeProductId !== null) {
+      e.preventDefault();
+      returnToCatalog();
+    }
+  });
+}
+
+window.addEventListener("popstate", () => {
+  isReturningToCatalog = false;
+  // Catálogo aún cargando: cargarCatalogo() se encargará del estado
+  if (allProducts.length === 0) return;
+
+  const itemParam = new URLSearchParams(window.location.search).get("item");
+  if (itemParam) {
+    const found = allProducts.find(
+      p => p.id.toLowerCase() === itemParam.toLowerCase()
+    );
+    if (found) {
+      openProductPage(found, { pushHistory: false });
+      return;
+    }
+    const cleanUrl = new URL(window.location.href);
+    cleanUrl.searchParams.delete("item");
+    window.history.replaceState({}, "", cleanUrl.toString());
+  }
+  // Ignorar popstate de anclas (#top del logo) cuando ya estamos en el catálogo:
+  // evita que se fuerce un salto a una posición de scroll antigua.
+  if (activeProductId !== null) {
+    closeProductPage({ pushHistory: false });
   }
 });
+
 document.getElementById("cartModal").addEventListener("click", (e) => {
   if (e.target.id === "cartModal") {
     document.getElementById("cartModal").classList.remove("open");
@@ -1140,7 +1342,6 @@ document.getElementById("cartModal").addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     document.getElementById("cartModal").classList.remove("open");
-    document.getElementById("lightboxModal").classList.remove("open");
     syncBodyScrollLock();
   }
 });
@@ -1149,6 +1350,18 @@ document.getElementById("cartBar").addEventListener("keydown", (e) => {
 });
 
 /* =========================================================
-   INICIALIZACIÓN
+   INICIALIZACIÓN Y RECARGA AL RESTAURAR PESTAÑA (BFCACHE)
    ========================================================= */
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) {
+    cargarCatalogo();
+  }
+});
+
+// El scroll del catálogo se restaura manualmente (savedCatalogScrollY). Con "auto",
+// el navegador restaura una posición ya recortada al ocultar #catalogView y pisa la nuestra.
+if ("scrollRestoration" in window.history) {
+  window.history.scrollRestoration = "manual";
+}
+
 cargarCatalogo();
