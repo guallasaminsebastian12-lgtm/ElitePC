@@ -38,46 +38,97 @@
     </div>
   </header>
 
-  <section class="controls">
-    <div class="search-row">
-      <div class="search-wrapper">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input type="text" id="searchInput" class="search-box" maxlength="60" placeholder="Buscar GPU, procesador, PC gamer, monitor, marca..." />
+  <div id="catalogView">
+    <section class="controls">
+      <div class="search-row">
+        <div class="search-wrapper">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="searchInput" class="search-box" maxlength="60" placeholder="Buscar GPU, procesador, PC gamer, monitor, marca..." />
+        </div>
+        <select id="brandSelect" class="sort-select" aria-label="Filtrar por marca">
+          <option value="Todas">Marca: Todas</option>
+        </select>
+        <select id="sortSelect" class="sort-select" aria-label="Ordenar por precio">
+          <option value="default">Orden: Destacados</option>
+          <option value="asc">Precio: Menor a mayor</option>
+          <option value="desc">Precio: Mayor a menor</option>
+        </select>
       </div>
-      <select id="brandSelect" class="sort-select" aria-label="Filtrar por marca">
-        <option value="Todas">Marca: Todas</option>
-      </select>
-      <select id="sortSelect" class="sort-select" aria-label="Ordenar por precio">
-        <option value="default">Orden: Destacados</option>
-        <option value="asc">Precio: Menor a mayor</option>
-        <option value="desc">Precio: Mayor a menor</option>
-      </select>
+
+      <div class="filters-bar">
+        <div class="filters" id="filterContainer">
+          <button class="filter-btn active" data-cat="Todos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+            Todos
+          </button>
+        </div>
+        <label class="toggle-sold">
+          <input type="checkbox" id="hideSoldCheckbox" /> Ocultar agotados
+        </label>
+      </div>
+    </section>
+
+    <div class="shared-banner" id="sharedBanner">
+      <div class="shared-banner-inner">
+        <span>Mostrando componente seleccionado por enlace directo</span>
+        <button type="button" class="btn-clear-shared" id="clearSharedBtn">Ver todo el catálogo</button>
+      </div>
     </div>
 
-    <div class="filters-bar">
-      <div class="filters" id="filterContainer">
-        <button class="filter-btn active" data-cat="Todos">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
-          Todos
-        </button>
-      </div>
-      <label class="toggle-sold">
-        <input type="checkbox" id="hideSoldCheckbox" /> Ocultar agotados
-      </label>
-    </div>
-  </section>
-
-  <div class="shared-banner" id="sharedBanner">
-    <div class="shared-banner-inner">
-      <span>Mostrando componente seleccionado por enlace directo</span>
-      <button type="button" class="btn-clear-shared" id="clearSharedBtn">Ver todo el catálogo</button>
-    </div>
+    <main class="container">
+      <div id="statusMsg" class="status-msg"></div>
+      <div id="productGrid" class="grid"></div>
+    </main>
   </div>
 
-  <main class="container">
-    <div id="statusMsg" class="status-msg"></div>
-    <div id="productGrid" class="grid"></div>
-  </main>
+  <section id="productDetailView" class="product-page" hidden aria-live="polite">
+    <div class="product-page-inner">
+      <div class="pd-topbar">
+        <button type="button" class="pd-back-btn" id="pdBackBtn">← Volver al catálogo</button>
+        <nav class="pd-breadcrumb" id="pdBreadcrumb" aria-label="Ruta del producto"></nav>
+      </div>
+
+      <div class="pd-hero">
+        <div class="pd-gallery">
+          <div class="pd-visual" id="pdVisual"></div>
+        </div>
+
+        <div class="pd-info">
+          <div class="pd-pills">
+            <span class="lb-pill blue" id="pdCat"></span>
+            <span class="lb-pill" id="pdBrand"></span>
+            <span class="lb-pill" id="pdCode"></span>
+          </div>
+
+          <h1 class="pd-title" id="pdTitle"></h1>
+
+          <div class="pd-price-box">
+            <span class="pd-price" id="pdPrice"></span>
+            <span class="pd-stock" id="pdStock"></span>
+          </div>
+
+          <div class="pd-buy-controls" id="pdBuyControls"></div>
+
+          <div class="pd-share-row">
+            <button type="button" class="pd-share-btn" id="pdShareBtn">Compartir enlace del producto</button>
+          </div>
+
+          <div class="pd-trust">
+            <span>✓ Garantía directa ELITE PC EC</span>
+            <span>✓ Retiro en Quito y envíos asegurados a todo el Ecuador</span>
+            <span>✓ Transferencia • Deuna • Efectivo</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pd-specs-card">
+        <h2 class="pd-section-title">Especificaciones técnicas</h2>
+        <div class="pd-specs" id="pdSpecs"></div>
+      </div>
+
+      <div class="pd-related" id="pdRelated"></div>
+    </div>
+  </section>
 
   <footer>ELITE PC EC • Hardware • Gaming • Peripherals • Stock actualizado</footer>
 
@@ -138,29 +189,6 @@
           <span class="cart-secure-hint">Garantía directa ELITE PC EC</span>
           <button type="button" class="btn-empty-cart" id="emptyCartBtn">Vaciar lista</button>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Ficha de producto / Lightbox -->
-  <div class="modal-backdrop" id="lightboxModal">
-    <div class="lightbox-card">
-      <button type="button" class="lightbox-close" id="closeLightbox">&times;</button>
-      <div class="lightbox-visual" id="lightboxVisual"></div>
-      <div class="lightbox-sheet">
-        <div class="lightbox-pills">
-          <span class="lb-pill blue" id="lightboxCat"></span>
-          <span class="lb-pill" id="lightboxBrand"></span>
-          <span class="lb-pill" id="lightboxCode"></span>
-        </div>
-        <h3 class="lightbox-title" id="lightboxTitle"></h3>
-        <div class="lightbox-specs" id="lightboxSpecs"></div>
-        <div class="lightbox-meta-row">
-          <span id="lightboxStock"></span>
-          <span id="lightboxPrice"></span>
-        </div>
-        <div class="lightbox-actions" id="lightboxActions"></div>
-        <div class="lightbox-related" id="lightboxRelated"></div>
       </div>
     </div>
   </div>
