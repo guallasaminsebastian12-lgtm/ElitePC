@@ -10,6 +10,7 @@ const WA_ICON_SVG = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="t
 const CAT_ICONS = {
   gpu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="8" cy="12" r="2.5"/><circle cx="15" cy="12" r="2.5"/></svg>`,
   cpu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M15 9h4M18 9h4M18 15h4"/></svg>`,
+  mobo: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="6" height="6" rx="1"/><path d="M16 7v5M18 7v5M7 16h10M7 18h6"/></svg>`,
   pc: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="8" r="2"/><circle cx="12" cy="15" r="2.5"/></svg>`,
   monitor: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>`,
   ram: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M6 11v2M10 11v2M14 11v2M18 11v2"/></svg>`,
@@ -49,6 +50,20 @@ const PRODUCT_SVGS = {
 <rect x="76" y="76" width="48" height="48" rx="6" fill="#09090b"/>
 <text x="100" y="98" text-anchor="middle" fill="#38bdf8" font-family="Orbitron, sans-serif" font-size="11" font-weight="900">CPU</text>
 <text x="100" y="112" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="700">ELITE PC</text>
+</svg>`,
+  mobo: `<svg class="product-art" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="28" y="22" width="144" height="156" rx="10" fill="#18181b" stroke="#09090b" stroke-width="3"/>
+<rect x="38" y="34" width="22" height="58" rx="4" fill="#09090b" stroke="#0077E6" stroke-width="2"/>
+<rect x="68" y="44" width="46" height="46" rx="6" fill="#09090b" stroke="#38bdf8" stroke-width="2.5"/>
+<rect x="78" y="54" width="26" height="26" rx="3" fill="#18181b" stroke="#0077E6" stroke-width="2"/>
+<line x1="126" y1="36" x2="126" y2="96" stroke="#0077E6" stroke-width="4" stroke-linecap="round"/>
+<line x1="136" y1="36" x2="136" y2="96" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+<line x1="146" y1="36" x2="146" y2="96" stroke="#0077E6" stroke-width="4" stroke-linecap="round"/>
+<line x1="156" y1="36" x2="156" y2="96" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+<rect x="42" y="114" width="92" height="10" rx="3" fill="#09090b" stroke="#0077E6" stroke-width="2"/>
+<rect x="42" y="134" width="92" height="10" rx="3" fill="#09090b" stroke="#3f3f46" stroke-width="2"/>
+<rect x="42" y="154" width="64" height="8" rx="2.5" fill="#09090b" stroke="#3f3f46" stroke-width="1.5"/>
+<rect x="132" y="136" width="26" height="26" rx="5" fill="#09090b" stroke="#38bdf8" stroke-width="2"/>
 </svg>`,
   monitor: `<svg class="product-art" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
 <rect x="16" y="32" width="168" height="104" rx="8" fill="#18181b" stroke="#09090b" stroke-width="3"/>
@@ -162,6 +177,7 @@ function getSafePhotoUrl(url) {
 function svgPorTipo(tipo, nombre) {
   const t = norm(tipo + " " + nombre);
   if (/armada|\bpc\b gamer|pc gamer/.test(norm(tipo))) return "pc";
+  if (/mainboard|motherboard|placa madre|tarjeta madre|mobo/.test(t)) return "mobo";
   if (/gpu|grafica|video|rtx|radeon/.test(t)) return "gpu";
   if (/procesador|cpu|ryzen|core|intel|amd/.test(t)) return "cpu";
   if (/monitor|pantalla/.test(t)) return "monitor";
@@ -543,6 +559,53 @@ function renderSkeletons(count = 8) {
   }
 }
 
+function detectSocketFromSpecs(specsText) {
+  const upper = String(specsText || "").toUpperCase();
+  const lgaMatch = upper.match(/\bLGA[\s-]*(\d{3,4})\b/);
+  if (lgaMatch) return `LGA ${lgaMatch[1]}`;
+  const amdMatch = upper.match(/\b(AM5|AM4|STR5|TR4)\b/);
+  if (amdMatch) return amdMatch[1];
+  return "";
+}
+
+function getRelatedProducts(currentItem, limit = 3) {
+  const currentType = svgPorTipo(currentItem.categoria, currentItem.producto);
+  const currentSocket = detectSocketFromSpecs(currentItem.especificaciones);
+
+  const candidates = allProducts.filter(p => {
+    if (p.id === currentItem.id) return false;
+    const isSold = p.estado.toLowerCase().includes("agotado") || p.stock <= 0;
+    return !isSold;
+  });
+
+  const scored = candidates.map(p => {
+    let score = 0;
+    let compat = 0;
+    const candType = svgPorTipo(p.categoria, p.producto);
+    const isCpuMoboPair =
+      (currentType === "cpu" && candType === "mobo") ||
+      (currentType === "mobo" && candType === "cpu");
+
+    if (isCpuMoboPair && currentSocket) {
+      const candSocket = detectSocketFromSpecs(p.especificaciones);
+      if (candSocket && candSocket === currentSocket) {
+        score += 3;
+        compat = 1;
+      }
+    }
+    if (p.categoria === currentItem.categoria) {
+      score += 2;
+    }
+    if (p.marca === currentItem.marca) {
+      score += 1;
+    }
+    return { product: p, score, compat };
+  });
+
+  scored.sort((a, b) => (b.score - a.score) || (b.compat - a.compat));
+  return scored.slice(0, limit).map(entry => entry.product);
+}
+
 function openLightbox(item) {
   const isSold = item.estado.toLowerCase().includes("agotado") || item.stock <= 0;
   const visual = document.getElementById("lightboxVisual");
@@ -582,7 +645,17 @@ function openLightbox(item) {
     specsContainer.appendChild(p);
   }
 
-  document.getElementById("lightboxStock").textContent = isSold ? "Estado: Agotado" : `Stock disponible: ${item.stock} unid.`;
+  const lightboxStockEl = document.getElementById("lightboxStock");
+  if (isSold) {
+    lightboxStockEl.textContent = "Estado: Agotado";
+    lightboxStockEl.classList.remove("low-stock");
+  } else if (item.stock === 1) {
+    lightboxStockEl.textContent = "¡Última unidad disponible!";
+    lightboxStockEl.classList.add("low-stock");
+  } else {
+    lightboxStockEl.textContent = `Stock disponible: ${item.stock} unid.`;
+    lightboxStockEl.classList.remove("low-stock");
+  }
   document.getElementById("lightboxPrice").textContent = formatPrice(item.precio);
 
   const actions = document.getElementById("lightboxActions");
@@ -616,6 +689,49 @@ function openLightbox(item) {
     waLabel.textContent = "WhatsApp";
     waBtn.appendChild(waLabel);
     actions.append(addBtn, waBtn);
+  }
+
+  const relatedContainer = document.getElementById("lightboxRelated");
+  relatedContainer.replaceChildren();
+  const relatedItems = getRelatedProducts(item, 3);
+  if (relatedItems.length === 0) {
+    relatedContainer.style.display = "none";
+  } else {
+    relatedContainer.style.display = "block";
+    const relTitle = document.createElement("div");
+    relTitle.className = "related-title";
+    relTitle.textContent = "También te puede interesar";
+
+    const relGrid = document.createElement("div");
+    relGrid.className = "related-grid";
+
+    relatedItems.forEach(rel => {
+      const relCard = document.createElement("button");
+      relCard.type = "button";
+      relCard.className = "related-card";
+
+      const relThumb = document.createElement("div");
+      relThumb.className = "related-thumb";
+      relThumb.appendChild(createThumbNode(rel));
+
+      const relName = document.createElement("div");
+      relName.className = "related-name";
+      relName.textContent = rel.producto;
+
+      const relPrice = document.createElement("div");
+      relPrice.className = "related-price";
+      relPrice.textContent = formatPrice(rel.precio);
+
+      relCard.append(relThumb, relName, relPrice);
+      relCard.addEventListener("click", () => {
+        openLightbox(rel);
+        const lbCard = document.querySelector(".lightbox-card");
+        if (lbCard) lbCard.scrollTop = 0;
+      });
+      relGrid.appendChild(relCard);
+    });
+
+    relatedContainer.append(relTitle, relGrid);
   }
 
   document.getElementById("lightboxModal").classList.add("open");
@@ -745,8 +861,13 @@ function renderProducts() {
     marca.className = "marca";
     marca.textContent = item.marca;
     const stockPill = document.createElement("span");
-    stockPill.className = "stock-pill";
-    stockPill.textContent = isSold ? "Sin stock" : `Stock: ${item.stock}`;
+    if (!isSold && item.stock === 1) {
+      stockPill.className = "stock-pill low-stock";
+      stockPill.textContent = "¡Última unidad!";
+    } else {
+      stockPill.className = "stock-pill";
+      stockPill.textContent = isSold ? "Sin stock" : `Stock: ${item.stock}`;
+    }
     metaTop.append(marca, stockPill);
 
     const title = document.createElement("h2");
