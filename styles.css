@@ -286,7 +286,21 @@ header {
   color: var(--text);
   outline: none;
   cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+#brandSelect,
+#sortSelect {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+@media (min-width: 768px) {
+  #brandSelect,
+  #sortSelect {
+    flex: 0 1 190px;
+  }
 }
 .sort-select:hover {
   background-color: var(--surface-hover);
@@ -792,6 +806,71 @@ header {
   white-space: nowrap;
 }
 
+/* Skeleton loaders durante la carga del catálogo */
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.skeleton-card {
+  background: var(--card-bg);
+  border: 1px solid rgba(17, 17, 19, 0.06);
+  border-radius: 22px;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+@media (min-width: 640px) {
+  .skeleton-card {
+    padding: 0.65rem;
+    border-radius: 26px;
+  }
+}
+.skeleton-box,
+.skeleton-line {
+  background: linear-gradient(90deg, #f0f0f3 25%, #e4e4e9 50%, #f0f0f3 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+.skeleton-box {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 19px;
+}
+@media (min-width: 640px) {
+  .skeleton-box {
+    border-radius: 20px;
+  }
+}
+.skeleton-body {
+  padding: 0.65rem 0.25rem 0.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex-grow: 1;
+}
+.skeleton-line {
+  height: 11px;
+  border-radius: 999px;
+  width: 100%;
+}
+.skeleton-line.short {
+  width: 42%;
+  height: 9px;
+}
+.skeleton-line.medium {
+  width: 68%;
+  height: 13px;
+  margin-top: 0.15rem;
+}
+.skeleton-line.btn {
+  width: 100%;
+  height: 40px;
+  border-radius: 999px;
+  margin-top: auto;
+}
+
 /* =========================================================
    7. BARRA FLOTANTE INFERIOR DEL CARRITO
    ========================================================= */
@@ -968,6 +1047,7 @@ header {
   background: #d4d4d8;
   margin: 0.75rem auto 0.2rem;
   flex-shrink: 0;
+  touch-action: none;
 }
 
 .cart-header {
@@ -976,6 +1056,7 @@ header {
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid var(--surface);
+  touch-action: none;
 }
 .cart-title-group {
   display: flex;
@@ -1349,6 +1430,31 @@ header {
   font-size: 0.84rem;
   color: var(--muted);
   line-height: 1.48;
+}
+.lightbox-specs-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.lightbox-specs-list li {
+  position: relative;
+  padding-left: 0.95rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.lightbox-specs-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.48em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand-blue);
 }
 .lightbox-meta-row {
   display: flex;

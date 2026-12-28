@@ -44,6 +44,9 @@
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <input type="text" id="searchInput" class="search-box" maxlength="60" placeholder="Buscar GPU, procesador, PC gamer, monitor, marca..." />
       </div>
+      <select id="brandSelect" class="sort-select" aria-label="Filtrar por marca">
+        <option value="Todas">Marca: Todas</option>
+      </select>
       <select id="sortSelect" class="sort-select" aria-label="Ordenar por precio">
         <option value="default">Orden: Destacados</option>
         <option value="asc">Precio: Menor a mayor</option>
@@ -151,7 +154,7 @@
           <span class="lb-pill" id="lightboxCode"></span>
         </div>
         <h3 class="lightbox-title" id="lightboxTitle"></h3>
-        <p class="lightbox-specs" id="lightboxSpecs"></p>
+        <div class="lightbox-specs" id="lightboxSpecs"></div>
         <div class="lightbox-meta-row">
           <span id="lightboxStock"></span>
           <span id="lightboxPrice"></span>
